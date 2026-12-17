@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DE1 AES-128 Key Expansion</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='3' fill='%23141413'/><rect x='3' y='24' width='26' height='4' fill='%23C63B0E'/><text x='16' y='19' font-family='monospace' font-size='11' font-weight='bold' fill='%23F4F2EC' text-anchor='middle'>DE1</text></svg>">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="console-bar">
+    <div class="console-bar-inner">
+      <div class="bar-left">
+        <div class="unit-plate">
+          <span class="unit-mark" aria-hidden="true"></span>
+          <h1 class="unit-name">DE1 AES-128</h1>
+          <span class="unit-model mono">EP2C20</span>
+        </div>
+        <nav class="channel-nav" aria-label="Kanal instrumen" role="tablist">
+          <button type="button" class="ch-tab active" data-tab="live" role="tab" aria-selected="true" aria-controls="tab-live">DE1 Bench</button>
+          <button type="button" class="ch-tab" data-tab="sca" role="tab" aria-selected="false" aria-controls="tab-sca">SCA Scope</button>
+          <button type="button" class="ch-tab" data-tab="quartus" role="tab" aria-selected="false" aria-controls="tab-quartus">EP2C20 Die</button>
+          <button type="button" class="ch-tab" data-tab="wave" role="tab" aria-selected="false" aria-controls="tab-wave">Logic Trace</button>
+        </nav>
+      </div>
+
+      <div class="bar-right">
+        <div class="serial-slot">
+          <label for="serialPort" class="sr-only">Port serial RS-232</label>
+          <select id="serialPort" class="port-select mono" aria-label="Port serial RS-232"></select>
+          <button type="button" class="keycap-mini" id="btnRefreshPorts" aria-label="Segarkan port serial" title="Segarkan port">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.7"/>
+              <path d="M13.5 2.5v2.8h-2.8"/>
+            </svg>
+          </button>
+        </div>
+        <button type="button" class="keycap-mini" id="btnThemeToggle" aria-label="Ganti warna sasis">Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="bench">
+    <!-- ==================== TAB 1: DE1 BENCH ==================== -->
+    <section id="tab-live" class="panel active" role="tabpanel" aria-label="DE1 Bench">
+      <!-- Signature hardware element: Physical Terasic DE1 Front-Panel Mirror -->
+      <div class="de1-frontpanel" aria-label="Panel depan Terasic DE1">
+        <div class="fp-seg-cluster">
+          <div class="fp-label-row">
+            <span class="fp-engraving mono">HEX3..HEX0</span>
+            <span class="fp-readout-ctx mono" id="segSub">K00 P0 Key</span>
+          </div>
+          <div class="hex-bezel" id="svgSevenSeg" aria-live="polite"></div>
+        </div>
+
+        <div class="fp-led-cluster">
+          <div class="fp-engraving mono">Status LED &amp; Telemetri</div>
+          <div class="led-bank">
+            <div class="led-unit"><span class="led-lens led-red" id="ledR0"></span><span class="mono">R0</span><small>Mask</small></div>
+            <div class="led-unit"><span class="led-lens led-grn" id="ledG3"></span><span class="mono">G3</span><small>Key</small></div>
+            <div class="led-unit"><span class="led-lens led-grn" id="ledG2"></span><span class="mono">G2</span><small>RX</small></div>
+            <div class="led-unit"><span class="led-lens led-grn" id="ledG0"></span><span class="mono">G0</span><small>Rdy</small></div>
+          </div>
+          <div class="fp-metrics mono">
+            <span><strong id="telCycles">640 clk</strong> <span id="telUs">12.8 us</span></span>
+            <span id="telShareCheck">A xor B = K: -</span>
+          </div>
+        </div>
+
+        <div class="fp-sw-cluster">
+          <div class="fp-label-row">
+            <span class="fp-engraving mono">SW9..SW0 (Klik untuk cek HEX)</span>
+            <span class="fp-readout-ctx mono" id="swDecodeText">SW9=0 Key, Rnd=0, Pg=0</span>
+          </div>
+          <div class="sw-deck" id="swDeck" role="group" aria-label="Saklar SW9 sampai SW0"></div>
+        </div>
+      </div>
+
+      <!-- Asymmetric 2-zone bench below the front panel -->
+      <div class="bench-split">
+        <div class="command-deck">
+          <div class="field">
+            <label for="plaintextInput">Plaintext</label>
+            <textarea id="plaintextInput" rows="2" placeholder="Ketik pesan UTF-8">Demo AES-128 DOM Masking pada DE1 Cyclone II</textarea>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="masterKeyInput">Master Key (128-bit)</label>
+              <div class="micro-keys">
+                <button type="button" class="micro-key mono" id="btnKeyNist">NIST</button>
+                <button type="button" class="micro-key mono" id="btnKeySeq">SEQ</button>
+                <button type="button" class="micro-key mono" id="btnKeyRand">RND</button>
+              </div>
+            </div>
+            <input id="masterKeyInput" class="mono" type="text" maxlength="32" value="2B7E151628AED2A6ABF7158809CF4F3C" spellcheck="false" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="demoMode">Protokol UART</label>
+            <select id="demoMode">
+              <option value="wait_key1" selected>W: Tunggu tombol KEY1 (DE1)</option>
+              <option value="auto">K: Auto langsung eksekusi</option>
+              <option value="baseline">K: Bitstream AES-Sebelum</option>
+              <option value="offline">Simulasi offline (bukan FPGA)</option>
+            </select>
+          </div>
+
+          <div class="keycap-row">
+            <button type="button" class="keycap-vermilion" id="btnStartDemo">Jalankan</button>
+            <button type="button" class="keycap-matte" id="btnListenKey1">Dengarkan KEY1</button>
+          </div>
+
+          <div class="seq-bar mono" id="stepTrack" aria-label="Tahap eksekusi">
+            <span class="seq-node" data-step="1">1 ENC</span>
+            <span class="seq-node" data-step="2">2 TX</span>
+            <span class="seq-node" data-step="3">3 DE1</span>
+            <span class="seq-node" data-step="4">4 DEC</span>
+          </div>
+        </div>
+
+        <div class="output-deck">
+          <div class="status-bar" id="statusStrip" aria-live="polite">
+            <div class="status-left">
+              <span class="st-code mono st-idle" id="statusTag">READY</span>
+              <span class="st-text" id="statusMsg">Pilih port lalu tekan Jalankan.</span>
+            </div>
+            <button type="button" class="keycap-mini hidden" id="btnCancelWait">Batal</button>
+          </div>
+
+          <div class="decrypted-plate">
+            <div class="plate-head">
+              <span>Output Dekripsi (Round Key DE1)</span>
+              <span class="mono" id="telRkCheck">-</span>
+            </div>
+            <div class="plate-body empty" id="outDecrypted">Menunggu round key dari FPGA DE1.</div>
+            <div class="plate-foot mono">
+              <span>CT:</span>
+              <code id="outCipherShort">-</code>
+            </div>
+          </div>
+
+          <details class="bench-drawer" id="cryptoDetails">
+            <summary>IV, Ciphertext penuh, HMAC-SHA256</summary>
+            <dl class="spec-dl mono">
+              <div><dt>IV</dt><dd id="outIv">-</dd></div>
+              <div><dt>Ciphertext</dt><dd id="outCipherFull">-</dd></div>
+              <div><dt>HMAC</dt><dd id="outTag">-</dd></div>
+            </dl>
+          </details>
+
+          <div class="ledger-tabs" role="tablist" aria-label="Inspeksi round key">
+            <button type="button" class="ltab active" data-subtab="keys" role="tab" aria-selected="true">Round Keys &amp; Shares</button>
+            <button type="button" class="ltab" data-subtab="history" role="tab" aria-selected="false">Riwayat LFSR &amp; Log</button>
+          </div>
+
+          <div id="sub-keys" class="lpanel active">
+            <div class="table-scroll">
+              <table class="spec-table mono">
+                <thead>
+                  <tr>
+                    <th>Rnd</th>
+                    <th>Round Key (K)</th>
+                    <th>Share 0 (Mask)</th>
+                    <th>Share 1</th>
+                    <th>XOR</th>
+                  </tr>
+                </thead>
+                <tbody id="roundKeyBody">
+                  <tr><td colspan="5" class="empty-cell">Belum ada data. Jalankan demo atau tekan KEY1 di DE1.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="sub-history" class="lpanel">
+            <div id="runHistoryBox" class="hist-list">
+              <p class="empty-cell">Tekan KEY1 dua kali untuk melihat perubahan acak Share 0.</p>
+            </div>
+            <div class="uart-log mono" id="eventLog">Log RS-232 kosong.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SCA OSCILLOSCOPE ==================== -->
+    <section id="tab-sca" class="panel" role="tabpanel" aria-label="SCA Scope">
+      <div class="scope-toolbar">
+        <div class="detent-bank" role="tablist" aria-label="Mode osiloskop SCA">
+          <button type="button" class="detent active" data-sca-chart="tvla_sbox" role="tab" aria-selected="true">TVLA S-Box</button>
+          <button type="button" class="detent" data-sca-chart="cpa_sbox" role="tab" aria-selected="false">CPA 256-Key</button>
+          <button type="button" class="detent" data-sca-chart="tvla_keyexp" role="tab" aria-selected="false">TVLA KeyExp</button>
+          <button type="button" class="detent" data-sca-chart="progression" role="tab" aria-selected="false">Progresi N</button>
+        </div>
+
+        <div class="scope-controls">
+          <div class="detent-bank" id="scaModelGroup" role="group" aria-label="Model kebocoran">
+            <button type="button" class="detent active mono" data-sca-model="hd">HD</button>
+            <button type="button" class="detent mono" data-sca-model="hw">HW</button>
+          </div>
+          <label class="scope-check hidden" id="recombWrap">
+            <input type="checkbox" id="chkShowRecomb"> Batas out_key
+          </label>
+          <a class="keycap-mini" id="btnDownloadSvg" href="/api/results/svg/fig_tvla_sbox.svg" download>SVG</a>
+        </div>
+      </div>
+
+      <!-- Recessed Tektronix-style Oscilloscope Viewport -->
+      <div class="scope-housing">
+        <div class="scope-head">
+          <h2 class="scope-title" id="scaChartTitle">TVLA S-Box: Fixed 0x53 vs Random (2.000 trace)</h2>
+          <div class="probe-legend mono" id="scopeProbeLegend"></div>
+        </div>
+        <div class="scope-crt" id="scaMainChart">
+          <p class="empty-cell">Memuat trace Questa...</p>
+        </div>
+        <dl class="scope-meas mono" id="scaVerdictStrip"></dl>
+      </div>
+
+      <details class="bench-drawer">
+        <summary>Tabel lengkap TVLA, CPA, dan korelasi HW Mangard</summary>
+        <div class="table-scroll" id="scaSummaryTable"></div>
+        <p class="drawer-note" id="recombNote"></p>
+      </details>
+    </section>
+
+    <!-- ==================== TAB 3: EP2C20 SILICON DIE ==================== -->
+    <section id="tab-quartus" class="panel" role="tabpanel" aria-label="EP2C20 Die">
+      <div class="scope-toolbar">
+        <div class="detent-bank" role="tablist" aria-label="Cakupan sintesis Cyclone II">
+          <button type="button" class="detent active" data-q-scope="core" role="tab" aria-selected="true">Core Murni</button>
+          <button type="button" class="detent" data-q-scope="de1" role="tab" aria-selected="false">Full DE1 System</button>
+        </div>
+        <span class="chip-stamp mono">CYCLONE II EP2C20F484C7 / QUARTUS 13.0 SP1</span>
+      </div>
+
+      <div class="die-deck">
+        <div class="ic-package">
+          <div class="ic-head mono">
+            <span class="pin1-notch" aria-hidden="true"></span>
+            <span>EP2C20 DIE MAP (200 blok = 18.752 LE)</span>
+            <span id="diePctLabel">8.36%</span>
+          </div>
+          <div class="die-matrix" id="dieMatrix" aria-label="Peta utilisasi logic element Cyclone II"></div>
+          <div class="die-legend mono" id="dieLegend"></div>
+        </div>
+
+        <dl class="engraved-specs" id="quartusHeadlines"></dl>
+      </div>
+
+      <div class="table-scroll faceplate-table" id="quartusTableWrap">
+        <p class="empty-cell">Memuat laporan Quartus...</p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: LOGIC TRACE ==================== -->
+    <section id="tab-wave" class="panel" role="tabpanel" aria-label="Logic Trace">
+      <div class="scope-toolbar">
+        <div class="detent-bank" role="tablist" aria-label="Pilih VCD Questa">
+          <button type="button" class="detent active" data-wave="sesudah_masked" role="tab" aria-selected="true">DOM Masked (SW8=0)</button>
+          <button type="button" class="detent" data-wave="sebelum" role="tab" aria-selected="false">AES-Sebelum (20 clk)</button>
+          <button type="button" class="detent" data-wave="sesudah_unmasked" role="tab" aria-selected="false">Kontrol (SW8=1)</button>
+        </div>
+        <span class="chip-stamp mono" id="waveMeta">640 CLK @ 50 MHZ</span>
+      </div>
+
+      <div class="scope-housing">
+        <div class="scope-head">
+          <h2 class="scope-title" id="waveTitle">Logic Analyzer (Questa 25.2 VCD)</h2>
+          <span class="chip-stamp mono">50 MHZ CLOCK</span>
+        </div>
+        <div class="wave-crt" id="waveCanvasBox">
+          <p class="empty-cell">Memuat VCD Questa...</p>
+        </div>
+      </div>
+
+      <details class="bench-drawer">
+        <summary>Tabel 11 ronde VCD (K00 sampai K10)</summary>
+        <div class="table-scroll" id="waveEventsBox"></div>
+      </details>
+
+      <details class="bench-drawer">
+        <summary>Referensi pin &amp; kontrol fisik DE1</summary>
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead><tr><th>Kontrol</th><th>Fungsi di DE1</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">KEY0</td><td>Reset sinkron sistem</td></tr>
+              <tr><td class="mono">KEY1</td><td>Konfirmasi eksekusi (mode W) atau run ulang dengan mask LFSR baru</td></tr>
+              <tr><td class="mono">SW8</td><td>0 = DOM masking aktif (LEDR0 ON), 1 = masking mati</td></tr>
+              <tr><td class="mono">SW9, SW7</td><td>SW9=0 tampilkan Round Key, SW9=1 tampilkan Share 0 (SW7=0) / Share 1 (SW7=1)</td></tr>
+              <tr><td class="mono">SW6..3, SW2..0</td><td>Pilih ronde 0..10 dan page 16-bit 0..7 pada HEX3..HEX0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

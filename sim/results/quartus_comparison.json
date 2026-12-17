@@ -1,0 +1,170 @@
+{
+  "device": "Altera Cyclone II EP2C20F484C7 (Terasic DE1)",
+  "quartus_version": "Quartus II 13.0 SP1 Web Edition",
+  "clock_target_mhz": 50.0,
+  "targets": {
+    "sebelum_core": {
+      "label": "AES-Sebelum Core (Unmasked)",
+      "fit": {
+        "total_les": 984,
+        "device_les": 18752,
+        "le_pct": 5.25,
+        "comb_luts": 984,
+        "registers": 177,
+        "pins_used": 266,
+        "pins_total": 315,
+        "memory_bits": 0
+      },
+      "sta": {
+        "fmax_mhz": 111.2,
+        "restricted_fmax_mhz": 111.2,
+        "clock_name": "clk",
+        "setup_slack_ns": 11.007,
+        "setup_tns_ns": 0.0,
+        "hold_slack_ns": 0.445,
+        "timing_met_50mhz": true
+      },
+      "power": {
+        "total_thermal_mw": 198.87,
+        "core_dynamic_mw": 12.26,
+        "core_static_mw": 47.59,
+        "io_thermal_mw": 139.03,
+        "confidence": "Low: user provided insufficient toggle rate data",
+        "source": "VCD-driven"
+      },
+      "sof_exists": true,
+      "sof_path": "/home/yuulinx/Projects/AES-Expansion/fpga_sebelum/output_core_only/core_only.sof",
+      "cycles_k0_to_k10": 20,
+      "latency_50mhz_us": 0.4,
+      "throughput_50mhz_kps": 2500000.0,
+      "latency_fmax_us": 0.18,
+      "throughput_fmax_kps": 5560000.0,
+      "core_dynamic_energy_nj": 4.9
+    },
+    "sesudah_core": {
+      "label": "AES-Sesudah Core (DOM Masked)",
+      "fit": {
+        "total_les": 1568,
+        "device_les": 18752,
+        "le_pct": 8.36,
+        "comb_luts": 1379,
+        "registers": 1190,
+        "pins_used": 269,
+        "pins_total": 315,
+        "memory_bits": 32,
+        "wrapper_total_les": 1731,
+        "dom_sbox_les": 331,
+        "dom_sbox_registers": 165
+      },
+      "sta": {
+        "fmax_mhz": 138.97,
+        "restricted_fmax_mhz": 138.97,
+        "clock_name": "clk",
+        "setup_slack_ns": 12.804,
+        "setup_tns_ns": 0.0,
+        "hold_slack_ns": 0.445,
+        "timing_met_50mhz": true
+      },
+      "power": {
+        "total_thermal_mw": 115.37,
+        "core_dynamic_mw": 12.4,
+        "core_static_mw": 47.44,
+        "io_thermal_mw": 55.54,
+        "confidence": "Low: user provided insufficient toggle rate data",
+        "source": "VCD-driven"
+      },
+      "sof_exists": true,
+      "sof_path": "/home/yuulinx/Projects/AES-Expansion/fpga_sesudah/output_core_only/core_only.sof",
+      "cycles_k0_to_k10": 640,
+      "latency_50mhz_us": 12.8,
+      "throughput_50mhz_kps": 78125.0,
+      "latency_fmax_us": 4.605,
+      "throughput_fmax_kps": 217140.6,
+      "core_dynamic_energy_nj": 158.72
+    },
+    "sebelum_de1": {
+      "label": "AES-Sebelum Full DE1 System",
+      "fit": {
+        "total_les": 4103,
+        "device_les": 18752,
+        "le_pct": 21.88,
+        "comb_luts": 3876,
+        "registers": 2094,
+        "pins_used": 45,
+        "pins_total": 315,
+        "memory_bits": 0
+      },
+      "sta": {
+        "fmax_mhz": 64.34,
+        "restricted_fmax_mhz": 64.34,
+        "clock_name": "CLOCK_50",
+        "setup_slack_ns": 4.458,
+        "setup_tns_ns": 0.0,
+        "hold_slack_ns": 0.445,
+        "timing_met_50mhz": true
+      },
+      "power": {
+        "total_thermal_mw": 123.39,
+        "core_dynamic_mw": 43.22,
+        "core_static_mw": 47.45,
+        "io_thermal_mw": 32.72,
+        "confidence": "Low: user provided insufficient toggle rate data",
+        "source": "Vectorless (Quartus PowerPlay)"
+      },
+      "sof_exists": true,
+      "sof_path": "/home/yuulinx/Projects/AES-Expansion/fpga_sebelum/output_files/aes_de1_fixed.sof",
+      "cycles_k0_to_k10": 20,
+      "latency_50mhz_us": 0.4,
+      "throughput_50mhz_kps": 2500000.0,
+      "latency_fmax_us": 0.311,
+      "throughput_fmax_kps": 3217000.0,
+      "core_dynamic_energy_nj": 17.29
+    },
+    "sesudah_de1": {
+      "label": "AES-Sesudah Full DE1 System",
+      "fit": {
+        "total_les": 11287,
+        "device_les": 18752,
+        "le_pct": 60.19,
+        "comb_luts": 8492,
+        "registers": 5979,
+        "pins_used": 48,
+        "pins_total": 315,
+        "memory_bits": 32
+      },
+      "sta": {
+        "fmax_mhz": 53.18,
+        "restricted_fmax_mhz": 53.18,
+        "clock_name": "CLOCK_50",
+        "setup_slack_ns": 1.195,
+        "setup_tns_ns": 0.0,
+        "hold_slack_ns": 0.445,
+        "timing_met_50mhz": true
+      },
+      "power": {
+        "total_thermal_mw": 213.69,
+        "core_dynamic_mw": 128.83,
+        "core_static_mw": 47.62,
+        "io_thermal_mw": 37.25,
+        "confidence": "Low: user provided insufficient toggle rate data",
+        "source": "Vectorless (Quartus PowerPlay)"
+      },
+      "sof_exists": true,
+      "sof_path": "/home/yuulinx/Projects/AES-Expansion/fpga_sesudah/output_files/aes_de1_fixed.sof",
+      "cycles_k0_to_k10": 640,
+      "latency_50mhz_us": 12.8,
+      "throughput_50mhz_kps": 78125.0,
+      "latency_fmax_us": 12.035,
+      "throughput_fmax_kps": 83093.8,
+      "core_dynamic_energy_nj": 1649.02
+    }
+  },
+  "ratios": {
+    "core_le_ratio": 1.59,
+    "core_lut_ratio": 1.4,
+    "core_reg_ratio": 6.72,
+    "core_latency_ratio": 32.0,
+    "de1_le_ratio": 2.75,
+    "de1_reg_ratio": 2.86
+  }
+}

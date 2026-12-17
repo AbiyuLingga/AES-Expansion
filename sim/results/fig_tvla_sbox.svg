@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" width="860" height="420" style="background:#0f172a;font-family:Inter,system-ui,sans-serif">
+<text x="72" y="28" fill="#f8fafc" font-size="16" font-weight="700">TVLA Welch's t-test pada S-Box (Fixed 0x53 vs Random, N = 2.000 Trace)</text>
+<text x="72" y="48" fill="#94a3b8" font-size="12">Aktivitas switching register RTL nyata (Hamming Weight) — batas aman ISO/NIST |t| < 4.5</text>
+<rect x="72" y="68" width="760" height="290" fill="#111c33" stroke="#334155" stroke-width="1"/>
+<line x1="72" y1="358.0" x2="832" y2="358.0" stroke="#1e293b" stroke-width="1"/>
+<text x="64" y="362.0" fill="#94a3b8" font-size="11" text-anchor="end">-7.1</text>
+<line x1="72" y1="300.0" x2="832" y2="300.0" stroke="#1e293b" stroke-width="1"/>
+<text x="64" y="304.0" fill="#94a3b8" font-size="11" text-anchor="end">0.5</text>
+<line x1="72" y1="242.0" x2="832" y2="242.0" stroke="#1e293b" stroke-width="1"/>
+<text x="64" y="246.0" fill="#94a3b8" font-size="11" text-anchor="end">8.2</text>
+<line x1="72" y1="184.0" x2="832" y2="184.0" stroke="#1e293b" stroke-width="1"/>
+<text x="64" y="188.0" fill="#94a3b8" font-size="11" text-anchor="end">15.9</text>
+<line x1="72" y1="126.0" x2="832" y2="126.0" stroke="#1e293b" stroke-width="1"/>
+<text x="64" y="130.0" fill="#94a3b8" font-size="11" text-anchor="end">23.6</text>
+<line x1="72" y1="68.0" x2="832" y2="68.0" stroke="#1e293b" stroke-width="1"/>
+<text x="64" y="72.0" fill="#94a3b8" font-size="11" text-anchor="end">31.3</text>
+<line x1="72.0" y1="68" x2="72.0" y2="358" stroke="#1e293b" stroke-width="1"/>
+<text x="72.0" y="376" fill="#94a3b8" font-size="11" text-anchor="middle">0</text>
+<line x1="167.0" y1="68" x2="167.0" y2="358" stroke="#1e293b" stroke-width="1"/>
+<text x="167.0" y="376" fill="#94a3b8" font-size="11" text-anchor="middle">1.6</text>
+<line x1="262.0" y1="68" x2="262.0" y2="358" stroke="#1e293b" stroke-width="1"/>
+<text x="262.0" y="376" fill="#94a3b8" font-size="11" text-anchor="middle">3.2</text>
+<line x1="357.0" y1="68" x2="357.0" y2="358" stroke="#1e293b" stroke-width="1"/>
+<text x="357.0" y="376" fill="#94a3b8" font-size="11" text-anchor="middle">4.9</text>
+<line x1="452.0" y1="68" x2="452.0" y2="358" stroke="#1e293b" stroke-width="1"/>
+<text x="452.0" y="376" fill="#94a3b8" font-size="11" text-anchor="middle">6.5</text>
+<line x1="547.0" y1="68" x2="547.0" y2="358" stroke="#1e293b" stroke-width="1"/>
+<text x="547.0" y="376" fill="#94a3b8" font-size="11" text-anchor="middle">8.1</text>
+<line x1="642.0" y1="68" x2="642.0" y2="358" stroke="#1e293b" stroke-width="1"/>
+<text x="642.0" y="376" fill="#94a3b8" font-size="11" text-anchor="middle">9.8</text>
+<line x1="737.0" y1="68" x2="737.0" y2="358" stroke="#1e293b" stroke-width="1"/>
+<text x="737.0" y="376" fill="#94a3b8" font-size="11" text-anchor="middle">11.4</text>
+<line x1="832.0" y1="68" x2="832.0" y2="358" stroke="#1e293b" stroke-width="1"/>
+<text x="832.0" y="376" fill="#94a3b8" font-size="11" text-anchor="middle">13</text>
+<line x1="72" y1="270.0" x2="832" y2="270.0" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="826" y="265.0" fill="#38bdf8" font-size="10.5" font-weight="600" text-anchor="end">+4.5 threshold</text>
+<line x1="72" y1="338.0" x2="832" y2="338.0" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="826" y="333.0" fill="#38bdf8" font-size="10.5" font-weight="600" text-anchor="end">-4.5 threshold</text>
+<line x1="72" y1="304.0" x2="832" y2="304.0" stroke="#475569" stroke-width="1.5" stroke-dasharray="6,4"/>
+<polyline fill="none" stroke="#ef4444" stroke-width="2.4" points="72.0,88.0 130.5,88.0 188.9,88.0 247.4,88.0 305.8,88.0 364.3,88.0 422.8,88.0 481.2,88.0 539.7,88.0 598.2,88.0 656.6,88.0 715.1,88.0 773.5,88.0 832.0,88.0"/>
+<polyline fill="none" stroke="#f59e0b" stroke-width="2.0" stroke-dasharray="5,3" points="72.0,302.5 130.5,305.2 188.9,304.7 247.4,304.0 305.8,299.6 364.3,302.7 422.8,276.0 481.2,288.4 539.7,311.4 598.2,310.6 656.6,273.0 715.1,273.0 773.5,235.7 832.0,235.7"/>
+<polyline fill="none" stroke="#10b981" stroke-width="2.6" points="72.0,318.7 130.5,316.3 188.9,317.9 247.4,316.0 305.8,309.8 364.3,315.7 422.8,302.2 481.2,311.8 539.7,306.0 598.2,305.3 656.6,306.2 715.1,303.8 773.5,307.2 832.0,313.4"/>
+<line x1="673.6" y1="54" x2="687.6" y2="54" stroke="#10b981" stroke-width="3"/>
+<text x="691.6" y="58" fill="#e2e8f0" font-size="11">DOM Masked (SW8=0 ON)</text>
+<line x1="490.4" y1="54" x2="504.4" y2="54" stroke="#f59e0b" stroke-width="3"/>
+<text x="508.4" y="58" fill="#e2e8f0" font-size="11">DOM Kontrol (SW8=1 OFF)</text>
+<line x1="345.6" y1="54" x2="359.6" y2="54" stroke="#ef4444" stroke-width="3"/>
+<text x="363.6" y="58" fill="#e2e8f0" font-size="11">Unmasked Baseline</text>
+<text x="452.0" y="406" fill="#cbd5e1" font-size="12" text-anchor="middle">Siklus Clock (cycle)</text>
+<text x="18" y="213.0" fill="#cbd5e1" font-size="12" text-anchor="middle" transform="rotate(-90 18 213.0)">Welch's t-statistic</text>
+</svg>

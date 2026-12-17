@@ -1,0 +1,22 @@
+# Quartus II & Questa build intermediates (keep .sof and sim/results/)
+**/db/
+**/incremental_db/
+**/simulation/
+**/greybox_tmp/
+output_core_only/
+*.qws
+*.rpt
+*.summary
+*.smsg
+*.done
+*.jdi
+*.pin
+*.pof
+*.ttf
+*.rbf
+*.bak
+sim/out/
+demo/hasil/*.json
+demo/hasil/*.csv
+__pycache__/
+*.pyc
