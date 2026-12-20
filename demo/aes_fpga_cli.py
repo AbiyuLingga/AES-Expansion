@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Upgraded CLI for DE1 Cyclone II AES-128 Key Expansion (Masked & Baseline).
+"""CLI demo key expansion AES-128 pada DE1 Cyclone II (versi masking dan baseline).
 
-Matches lecturer workflow:
-  1. Input plaintext & master key on laptop -> Encrypt in Python (AES-128-CBC + HMAC)
-  2. Send master key to DE1 FPGA (W<32hex> waits for physical KEY1 press, or K<32hex> auto)
-  3. Receive K00..K10 + Share 0 (A00..A10) + Share 1 (B00..B10) + Telemetry (M:<mask>:<cyc>)
-  4. Decrypt ciphertext in Python using ONLY round keys received from FPGA DE1!
+Alur:
+  1. Plaintext dan master key dienkripsi di laptop (AES-128-CBC + HMAC).
+  2. Master key dikirim ke DE1: W<32hex> menunggu KEY1, K<32hex> langsung dieksekusi.
+  3. Laptop menerima K00..K10, share 0 (A00..A10), share 1 (B00..B10), dan M:<mask>:<cyc>.
+  4. Ciphertext didekripsi memakai round key dari FPGA.
 """
 from __future__ import annotations
 import argparse
@@ -95,7 +95,7 @@ def main() -> int:
     plaintext = args.text if args.text is not None else input("Plaintext UTF-8: ")
     key_bytes = key_from_hex(key_hex)
 
-    # Stage 1: Encrypt in laptop
+    # Tahap 1: enkripsi di laptop.
     sw_keys = key_expansion(key_bytes)
     envelope = encrypt_cbc_hmac(key_bytes, sw_keys, plaintext.encode("utf-8"))
     print("\n[STAGE 1] ENKRIPSI DI LAPTOP (AES-128-CBC + HMAC-SHA256)")
@@ -104,7 +104,7 @@ def main() -> int:
     print("  Ciphertext :", envelope["ciphertext_hex"])
     print("  HMAC Tag   :", envelope["tag_hex"])
 
-    # Stage 2 & 3: Key Expansion on FPGA DE1
+    # Tahap 2 dan 3: key expansion pada FPGA DE1.
     if args.offline:
         print("\n*** MODE SIMULASI OFFLINE (BUKAN BUKTI FPGA FISIK) ***")
         fpga_res = simulate_offline_expansion(key_bytes, mask_en=True)
@@ -136,7 +136,7 @@ def main() -> int:
         s1 = fpga_res.share1[i] if fpga_res.share1 else "-"
         print(f"    K{i:02}: {fpga_res.round_keys[i]} | S0: {s0[:8]}.. | S1: {s1[:8]}..")
 
-    # Stage 4: Decrypt in laptop using ONLY FPGA round keys
+    # Tahap 4: dekripsi di laptop hanya memakai round key dari FPGA.
     decrypted = decrypt_cbc_hmac(key_bytes, fpga_res.round_keys, envelope).decode("utf-8")
     ok = decrypted == plaintext
     print("\n[STAGE 4] DEKRIPSI DI LAPTOP (HANYA MEMAKAI ROUND KEY FPGA)")

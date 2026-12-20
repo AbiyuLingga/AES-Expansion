@@ -1,5 +1,5 @@
--- Full UART protocol simulation at 1 Mbaud (FPGA hardware is 115200).
--- Test: Python-style K<32hex> LF -> AES core -> 11 ASCII round key lines.
+-- Simulasi protokol UART penuh pada 1 Mbaud (FPGA fisik 115200).
+-- Uji: K<32hex> LF dari Python -> inti AES -> 11 baris round key ASCII.
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

@@ -45,15 +45,15 @@ compile_target() {
     echo "<<< OK: $tag"
 }
 
-# 1. Core-only apple-to-apple benchmarks (with virtual pins on EP2C20F484C7)
+# 1. Uji core dengan kondisi setara (virtual pin pada EP2C20F484C7).
 compile_target "$ROOT_DIR/fpga_sebelum" "core_only" "core_only" "0" "1" "sebelum_core"
 compile_target "$ROOT_DIR/fpga_sesudah" "core_only" "core_only" "0" "1" "sesudah_core"
 
-# 2. Full DE1 Cyclone II system builds (produces flashable .sof bitstreams)
+# 2. Kompilasi sistem DE1 Cyclone II lengkap (menghasilkan bitstream .sof).
 compile_target "$ROOT_DIR/fpga_sebelum" "aes_de1_fixed" "aes_de1_fixed" "1" "0" "sebelum_de1"
 compile_target "$ROOT_DIR/fpga_sesudah" "aes_de1_fixed" "aes_de1_fixed" "1" "0" "sesudah_de1"
 
-# 3. Post-fit gate-level VCD generation + VCD-driven PowerPlay for both core_only designs
+# 3. Pembuatan VCD gate-level setelah fitting dan PowerPlay berbasis VCD untuk kedua rancangan core_only.
 echo "=== Post-fit Gate-Level VCD PowerPlay Refinement (Cyclone II netlist) ==="
 VCD_WORK="$OUT_DIR/work_gate_vcd"
 mkdir -p "$VCD_WORK"

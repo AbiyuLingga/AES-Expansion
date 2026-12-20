@@ -1,5 +1,5 @@
-# Original Terasic DE1 Cyclone II EP2C20F484C7 / official DE1 manual
-# Scalar port assignments. PIN_M1 IS SW8, NOT CLOCK_50.
+# Terasic DE1 Cyclone II EP2C20F484C7, mengacu manual resmi DE1.
+# Pin assignment untuk port skalar. PIN_M1 adalah SW8, bukan CLOCK_50.
 set_global_assignment -name FAMILY "Cyclone II"
 set_global_assignment -name DEVICE EP2C20F484C7
 set_global_assignment -name TOP_LEVEL_ENTITY aes_de1_fixed
@@ -110,11 +110,11 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HEX3_F
 set_location_assignment PIN_D4 -to HEX3_G
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HEX3_G
 
-# DE1 v1.x on-board MAX232, DB9 RS-232 (manual Table 4.10)
+# MAX232 dan DB9 RS-232 bawaan DE1 v1.x (manual Tabel 4.10).
 set_location_assignment PIN_G12 -to UART_TXD
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to UART_TXD
 
-# DE1 RS-232 RX, MAX232 built-in
+# Penerima RS-232 DE1 melalui MAX232 bawaan.
 set_location_assignment PIN_F14 -to UART_RXD
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to UART_RXD
 

@@ -1,7 +1,7 @@
-/* Terasic DE1 Hardware Instrument Bench
- * Aesthetic: Braun / Teenage Engineering x Tektronix Lab Console
- * Dial: ENERGY 3 / RHYTHM 3 / MOTION 1
- * Self-hosted offline fonts: Barlow + IBM Plex Mono
+/* Panel demonstrasi Terasic DE1
+ * Acuan visual: Braun, Teenage Engineering, dan konsol laboratorium Tektronix.
+ * Pengaturan visual: energi 3, ritme 3, gerak 1.
+ * Font lokal: Barlow dan IBM Plex Mono.
  */
 
 @font-face {
@@ -151,7 +151,7 @@ button:disabled, select:disabled, input:disabled {
 }
 .hidden { display: none !important; }
 
-/* ---------------- Console Topbar ---------------- */
+/* Bilah atas konsol. */
 .console-bar {
   background: var(--faceplate);
   border-bottom: 1.5px solid var(--rule);
@@ -262,7 +262,7 @@ button:disabled, select:disabled, input:disabled {
 .keycap-mini:hover { background: var(--well); }
 .keycap-mini:active { transform: translateY(1px); border-bottom-width: 1px; }
 
-/* ---------------- Main Bench ---------------- */
+/* Panel utama. */
 .bench {
   max-width: 1320px;
   margin: 0 auto;
@@ -271,7 +271,7 @@ button:disabled, select:disabled, input:disabled {
 .panel { display: none; }
 .panel.active { display: block; }
 
-/* ---------------- Signature Terasic DE1 Front-Panel Mirror ---------------- */
+/* Tampilan tiruan panel depan Terasic DE1. */
 .de1-frontpanel {
   background: var(--bezel);
   color: var(--bezel-ink);
@@ -352,7 +352,7 @@ button:disabled, select:disabled, input:disabled {
 }
 .fp-metrics strong { color: var(--bezel-ink); font-weight: 600; }
 
-/* 10 clickable physical slide switches SW9..SW0 */
+/* Sepuluh saklar SW9..SW0 yang dapat diklik. */
 .sw-deck {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
@@ -401,7 +401,7 @@ button:disabled, select:disabled, input:disabled {
 .sw-toggle.sw-mask.on .sw-lever { background: var(--scope-ch2); }
 .sw-toggle small { font-size: 9px; color: var(--bezel-muted); }
 
-/* ---------------- Bench Split ---------------- */
+/* Pembagian area panel. */
 .bench-split {
   display: grid;
   grid-template-columns: 340px minmax(0, 1fr);
@@ -511,7 +511,7 @@ textarea { resize: vertical; }
 .seq-node.active { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-ink); }
 .seq-node.done { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-ink); }
 
-/* Output Deck */
+/* Area keluaran. */
 .status-bar {
   display: flex;
   align-items: center;
@@ -579,7 +579,7 @@ textarea { resize: vertical; }
 }
 .plate-foot code { color: var(--ink); word-break: break-all; }
 
-/* Drawers & Ledger Tabs */
+/* Panel rincian dan tab tabel hasil. */
 .bench-drawer {
   margin-top: 8px;
   border-top: 1px solid var(--rule-soft);
@@ -680,7 +680,7 @@ textarea { resize: vertical; }
 }
 .uart-log div { margin-bottom: 3px; }
 
-/* ---------------- Oscilloscope & Shared Toolbar ---------------- */
+/* Osiloskop dan bilah kendali bersama. */
 .scope-toolbar {
   display: flex;
   align-items: center;
@@ -722,7 +722,7 @@ textarea { resize: vertical; }
   color: var(--ink-2);
 }
 
-/* Recessed Scope Housing */
+/* Bingkai tampilan osiloskop. */
 .scope-housing {
   background: var(--bezel);
   color: var(--bezel-ink);
@@ -783,7 +783,7 @@ textarea { resize: vertical; }
 .m-warn { color: var(--scope-ch2); }
 .m-pass { color: var(--scope-ch3); }
 
-/* ---------------- Tab 3: EP2C20 Silicon Die Map ---------------- */
+/* Tab 3: peta chip EP2C20. */
 .die-deck {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
@@ -876,14 +876,14 @@ textarea { resize: vertical; }
 .fill-b { background: var(--border-ctrl); }
 .fill-d { background: var(--ok-ink); }
 
-/* ---------------- Tab 4: Logic Analyzer ---------------- */
+/* Tab 4: logic analyzer. */
 .wave-crt {
   padding: 12px 14px;
   overflow-x: auto;
   background: var(--bezel);
 }
 
-/* ---------------- Responsive (R-03) ---------------- */
+/* Penyesuaian ukuran tampilan (R-03). */
 @media (max-width: 1040px) {
   .de1-frontpanel { grid-template-columns: 1fr; gap: 16px; }
   .fp-led-cluster { padding: 12px 0; border-left: 0; border-right: 0; border-top: 1px solid #272D29; border-bottom: 1px solid #272D29; }

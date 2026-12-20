@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Helper flash bitstream (.sof) ke board Terasic DE1 Cyclone II (EP2C20F484C7)
+# Skrip pemrograman bitstream (.sof) ke board Terasic DE1 Cyclone II (EP2C20F484C7).
 # Penggunaan:
-#   bash scripts/flash_de1.sh sesudah   # Flash AES-Sesudah (DOM Masked + KEY1 + Shares)
-#   bash scripts/flash_de1.sh sebelum   # Flash AES-Sebelum (Baseline Unmasked)
+#   bash scripts/flash_de1.sh sesudah   # Program AES-Sesudah (DOM, KEY1, dan share kunci)
+#   bash scripts/flash_de1.sh sebelum   # Program AES-Sebelum (baseline tanpa masking)
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -1,8 +1,8 @@
--- DE1 Cyclone II | two-way RS232 AES-128 Key Expansion demonstration.
--- Python -> FPGA: K<32 hex digits>\n
--- FPGA -> Python: K00:<32 hex>\r\n ... K10:<32 hex>\r\n
--- 11 round keys are also retained for seven-segment display on DE1.
--- Unmasked, educational design: DO NOT TRANSMIT PRODUCTION SECRET KEYS.
+-- Demonstrasi key expansion AES-128 pada DE1 Cyclone II melalui RS-232 dua arah.
+-- Python ke FPGA: K<32 digit heksa>\n
+-- FPGA ke Python: K00:<32 digit heksa>\r\n ... K10:<32 digit heksa>\r\n
+-- Sebelas round key juga disimpan untuk tampilan seven-segment DE1.
+-- Rancangan pembelajaran tanpa masking; jangan kirim kunci rahasia yang dipakai dalam produksi.
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -46,8 +46,8 @@ architecture rtl of aes_de1_fixed is
   signal hex_valid : std_logic := '0';
   signal seg0,seg1,seg2,seg3 : std_logic_vector(6 downto 0);
   signal heartbeat : unsigned(24 downto 0) := (others=>'0');
-  -- Diagnostics: sticky flags until KEY0. LED1: RX start edge; LED2: decoded byte;
-  -- LED3: complete valid master key; LED0: AES finished.
+  -- Indikator diagnostik bertahan sampai KEY0. LED1: tepi awal RX; LED2: byte berhasil dibaca;
+  -- LED3: master key lengkap dan valid; LED0: AES selesai.
   signal rx_input_s1, rx_input_s2, rx_input_old : std_logic := '1';
   signal rx_start_seen, rx_byte_seen : std_logic := '0';
   function seg7(x: std_logic_vector(3 downto 0)) return std_logic_vector is
@@ -73,7 +73,7 @@ architecture rtl of aes_de1_fixed is
     end case;
   end function;
 begin
-  -- Synchronize user controls to 50MHz system clock.
+  -- Sinkronkan kontrol pengguna ke clock sistem 50 MHz.
   process(CLOCK_50)
   begin
     if rising_edge(CLOCK_50) then
@@ -117,8 +117,8 @@ begin
              round_sel=>dump_round,key_data=>dump_key,dump_busy=>dump_busy,
              uart_txd=>UART_TXD);
 
-  -- Only accept a new serial command when no AES job / dump is in progress.
-  -- KEY1 reruns last received key. If none received, tests public key.
+  -- Terima perintah serial baru hanya saat ekspansi dan pengiriman hasil selesai.
+  -- KEY1 menguji ulang kunci terakhir; jika belum ada, gunakan kunci uji publik.
   process(CLOCK_50)
   begin
     if rising_edge(CLOCK_50) then
@@ -170,7 +170,7 @@ begin
     end if;
   end process;
 
-  -- Display identical to original: SW6..3 round, SW2..0 page.
+  -- Tampilan sama dengan rancangan awal: SW6..3 round, SW2..0 halaman.
   process(bank,sw_s2,ready)
     variable nr,pg:integer;
   begin

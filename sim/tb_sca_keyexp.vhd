@@ -1,10 +1,10 @@
--- VHDL-2008 Non-Invasive Side-Channel Trace Testbench: Full Key Expansion Cores
--- Compares real RTL register switching activity (HD & HW) over 1000 traces
--- (500 Fixed NIST key vs 500 Random 128-bit keys, interleaved) across:
---   1. lib_sebelum.aes128_keyexp (Unmasked Baseline, 22 clocks: K0..K10)
---   2. lib_sesudah.aes128_keyexp_ws with mask_en=1 (DOM Masked, Round 1 = 66 clocks)
---      Logs BOTH internal masked datapath (580 FFs) AND full core including out_key boundary!
---   3. lib_sesudah.aes128_keyexp_ws with mask_en=0 (Control Unmasked, Round 1 = 66 clocks)
+-- Testbench VHDL-2008 untuk trace side-channel tanpa mengubah core key expansion lengkap.
+-- Bandingkan aktivitas switching register RTL (HD dan HW) pada 1000 trace,
+-- 500 kunci NIST tetap dan 500 kunci acak 128 bit yang diselingi, untuk:
+--   1. lib_sebelum.aes128_keyexp (baseline tanpa masking, 22 siklus clock: K0..K10)
+--   2. lib_sesudah.aes128_keyexp_ws dengan mask_en=1 (DOM dengan masking, round 1 = 66 siklus clock)
+--      Catat datapath internal dengan masking (580 flip-flop) dan core lengkap termasuk batas out_key.
+--   3. lib_sesudah.aes128_keyexp_ws dengan mask_en=0 (pembanding tanpa masking, round 1 = 66 siklus clock)
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -21,7 +21,7 @@ end entity tb_sca_keyexp;
 architecture sim of tb_sca_keyexp is
     constant N_TRACES   : integer := 1000;
     constant CYC_BASE   : integer := 22;
-    constant CYC_MASKED : integer := 66; -- K0 -> full Round 1 (4 DOM S-Box ops + K1)
+    constant CYC_MASKED : integer := 66; -- K0 sampai round pertama penuh (4 operasi S-Box DOM + K1).
     constant NIST_KEY   : std_logic_vector(127 downto 0) := x"2B7E151628AED2A6ABF7158809CF4F3C";
 
     signal clk      : std_logic := '0';
@@ -30,17 +30,17 @@ architecture sim of tb_sca_keyexp is
     signal key_in   : std_logic_vector(127 downto 0) := (others => '0');
     signal finished : boolean := false;
 
-    -- Baseline outputs
+    -- Output baseline.
     signal b_rkey : std_logic_vector(127 downto 0);
     signal b_ridx : std_logic_vector(3 downto 0);
     signal b_val, b_done, b_busy : std_logic;
 
-    -- Masked (mask_en=1) outputs
+    -- Output dengan masking (mask_en=1).
     signal m_rkey, m_s0, m_s1 : std_logic_vector(127 downto 0);
     signal m_ridx : std_logic_vector(3 downto 0);
     signal m_val, m_done, m_busy : std_logic;
 
-    -- Unmasked control (mask_en=0) outputs
+    -- Output pembanding tanpa masking (mask_en=0).
     signal u_rkey, u_s0, u_s1 : std_logic_vector(127 downto 0);
     signal u_ridx : std_logic_vector(3 downto 0);
     signal u_val, u_done, u_busy : std_logic;
@@ -108,12 +108,12 @@ begin
         file f_ctrl   : text open write_mode is "sca_ke_sesudah_ctrl.csv";
         variable lbuf : line;
 
-        -- Baseline internal registers (288 bits)
+        -- Register internal baseline (288 bit).
         alias b_key_reg  is << signal u_base.key_reg  : std_logic_vector(127 downto 0) >>;
         alias b_sbox_reg is << signal u_base.sbox_reg : std_logic_vector(31 downto 0) >>;
         alias b_out_key  is << signal u_base.out_key  : std_logic_vector(127 downto 0) >>;
 
-        -- Masked (mask_en=1) internal registers (580 bits masked + 128 bits out_key boundary)
+        -- Register internal dengan masking (mask_en=1): 580 bit dengan masking + 128 bit pada batas out_key.
         alias m_win_a   is << signal u_masked.win_a   : key128_t >>;
         alias m_win_b   is << signal u_masked.win_b   : key128_t >>;
         alias m_tw_a    is << signal u_masked.tw_a    : mword_t >>;
@@ -190,7 +190,7 @@ begin
         alias m_r8_0    is << signal u_masked.u_sbox.u_sbox.r8_0 : mbyte_t >>;
         alias m_r8_1    is << signal u_masked.u_sbox.u_sbox.r8_1 : mbyte_t >>;
 
-        -- Control (mask_en=0) internal registers
+        -- Register internal pembanding (mask_en=0).
         alias u_win_a   is << signal u_ctrl.win_a   : key128_t >>;
         alias u_win_b   is << signal u_ctrl.win_b   : key128_t >>;
         alias u_tw_a    is << signal u_ctrl.tw_a    : mword_t >>;
@@ -321,7 +321,7 @@ begin
         variable mi_hd, mi_hw, mf_hd, mf_hw : mask_arr_t;
         variable ui_hd, ui_hw, uf_hd, uf_hw : mask_arr_t;
     begin
-        -- Write CSV headers
+        -- Tulis judul kolom CSV.
         write(lbuf, string'("trace,group,key_hex"));
         for c in 0 to CYC_BASE-1 loop write(lbuf, string'(",hd_") & integer'image(c)); end loop;
         for c in 0 to CYC_BASE-1 loop write(lbuf, string'(",hw_") & integer'image(c)); end loop;
@@ -356,7 +356,7 @@ begin
                 end loop;
             end if;
 
-            -- Pulse rst 1 clock to cleanly re-align FSM to IDLE (note: lfsr_prng has no rst, keeps advancing!)
+            -- Aktifkan rst satu siklus clock agar FSM kembali ke IDLE; lfsr_prng tidak memiliki rst sehingga tetap berjalan.
             wait until falling_edge(clk);
             rst <= '1';
             wait until rising_edge(clk);
@@ -402,12 +402,12 @@ begin
                 uo_prev  := uo_now;
             end loop;
 
-            -- Verify functional equivalence on K1 (cycle 64)
+            -- Periksa kesetaraan fungsi pada K1 (siklus clock 64).
             assert m_rkey = u_rkey
                 report "SCA KEYEXP ERROR: masked vs ctrl K1 mismatch at trace " & integer'image(t)
                 severity failure;
 
-            -- Write rows
+            -- Tulis baris data.
             write(lbuf, integer'image(t) & "," & integer'image(grp) & "," & to_hex32(k_v));
             for c in 0 to CYC_BASE-1 loop write(lbuf, "," & integer'image(b_hd(c))); end loop;
             for c in 0 to CYC_BASE-1 loop write(lbuf, "," & integer'image(b_hw(c))); end loop;

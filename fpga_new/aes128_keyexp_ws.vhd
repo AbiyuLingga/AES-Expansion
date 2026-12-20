@@ -1,21 +1,21 @@
 
--- aes128_keyexp_ws : AES-128 Key Expansion MASKED, WORD-SERIAL 
+-- aes128_keyexp_ws: key expansion AES-128 dengan masking dan arsitektur word-serial. 
 --
 -- Alur:
 --   Key Sharing Module -> Masked Key Register -> Word Selector -> i mod 4
---   -> [i mod 4 = 0] RotWord -> DOM Masked S-Box (1 buah, 1 byte/transaksi)
---      -> XOR Rcon -> XOR W(i-4)        [other] -> XOR W(i-4)
---   -> Round Key Share Bank -> (umpan balik) ; XOR share -> Round Key Bank
+--   -> [i mod 4 = 0] RotWord -> DOM S-Box dengan masking (1 unit, 1 byte per transaksi)
+--      -> XOR Rcon -> XOR W(i-4)        [selain itu] -> XOR W(i-4)
+--   -> Round Key Share Bank -> (umpan balik); XOR kedua share -> Round Key Bank
 --
--- Satu word baru per iterasi (i = 4..43), hanya 1 DOM S-Box.
--- Masked Key Register = jendela 4 word terakhir w[i-4..i-1] untuk tiap share
--- (win_a = share 0, win_b = share 1). Word Selector = tap tetap:
+-- Satu word baru per iterasi (i = 4..43) dengan satu S-Box DOM.
+-- Masked Key Register memuat empat word terakhir w[i-4..i-1] untuk setiap share.
+-- (win_a = share 0, win_b = share 1). Word Selector menggunakan posisi tetap:
 --   w[i-4] = win(127:96) , w[i-1] = win(31:0)
--- Setiap word baru digeser masuk ke jendela (Round Key Share Bank). 
--- Setelah word ke-4 pada sebuah ronde, jendela berisi K_r (share) -> XOR -> round_key.
+-- Setiap word baru digeser masuk ke bank share round key. 
+-- Setelah word keempat tiap round, jendela berisi K_r per share; XOR menghasilkan round_key.
 --
--- Waktu: ~14 clock per byte S-Box,
--- 64 clock per ronde, K10 valid pada ~641 clock (~12,8 us @ 50 MHz).
+-- Waktu sekitar 14 siklus clock per byte S-Box.
+-- 64 siklus clock per round; K10 valid sekitar siklus clock ke-641 (12,8 us pada 50 MHz).
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -43,8 +43,8 @@ architecture rtl of aes128_keyexp_ws is
     type state_t is (IDLE, W_DECIDE, SB_START, SB_WAIT, W_XOR);
     signal state : state_t := IDLE;
 
-    signal win_a, win_b : key128_t := (others => '0');   -- Masked Key Register (2 share)
-    signal tw_a, tw_b   : mword_t  := (others => '0');   -- SubWord(RotWord(w[i-1])) per share
+    signal win_a, win_b : key128_t := (others => '0');   -- Masked Key Register (dua share).
+    signal tw_a, tw_b   : mword_t  := (others => '0');   -- SubWord(RotWord(w[i-1])) pada setiap share.
     signal word_idx     : integer range 0 to 3 := 0;      -- i mod 4
     signal byte_cnt     : integer range 0 to 3 := 0;
     signal round_count  : unsigned(3 downto 0) := (others => '0');
@@ -69,7 +69,7 @@ begin
 	 share0_out  <= out_sa;
     share1_out  <= out_sb;
 
-    -- Random Generator 
+    -- Pembangkit bilangan pseudorandom (PRNG). 
     u_prng_sbox : entity work.lfsr_prng
         generic map (OUT_W => 26, SEED => x"9E3779B97F4A7C15F39CC0605CEDC834")
         port map (clk => clk, rnd_out => rnd_sbox_raw);
@@ -79,7 +79,7 @@ begin
     rnd_sbox <= rnd_sbox_raw when mask_en = '1' else (others => '0');
     rnd_mask <= rnd_mask_raw when mask_en = '1' else (others => '0');
 
-    -- RotWord + pemilih byte (per share)
+    -- RotWord dan pemilih byte untuk tiap share.
     process(win_a, win_b, byte_cnt)
         variable ra, rb : mword_t;
     begin
@@ -95,14 +95,14 @@ begin
 
     sb_go <= '1' when state = SB_START else '0';
 
-    -- DOM Masked S-Box + FSM-nya 
+    -- DOM S-Box dengan masking beserta FSM pengendalinya. 
     u_sbox : entity work.dom_sbox_ctrl
         port map (clk => clk, rst => rst, start => sb_go,
                   x0 => sb_x0, x1 => sb_x1, rnd => rnd_sbox,
                   rnd_valid => '1',          -- LFSR selalu menyediakan bit baru
                   ready => sb_ready, done => sb_done, y0 => sb_y0, y1 => sb_y1);
 
-    -- FSM utama (tingkat word)
+    -- FSM utama pada tingkat word.
     process(clk)
         variable ta, tb, na, nb, wa, wb : mword_t;
         variable sh_a, sh_b : key128_t;
@@ -128,7 +128,7 @@ begin
                 case state is
                     when IDLE =>
                         if start = '1' then
-                            -- Key Sharing Module
+                            -- Modul key sharing.
                             win_a       <= rnd_mask;
                             win_b       <= key_in xor rnd_mask;
                             out_key     <= key_in;
@@ -150,7 +150,7 @@ begin
                             state    <= W_XOR;
                         end if;
 
-                    when SB_START =>             -- sb_start=1 satu clock
+                    when SB_START =>             -- sb_start aktif selama satu siklus clock.
                         state <= SB_WAIT;
 
                     when SB_WAIT =>
@@ -168,7 +168,7 @@ begin
                     when W_XOR =>
                         if word_idx = 0 then
                             ta := tw_a;
-                            tb := tw_b xor (rcon_reg & x"000000");   -- Rcon hanya share 1;
+                            tb := tw_b xor (rcon_reg & x"000000");   -- Rcon hanya diberikan pada share 1.
                         else
                             ta := win_a(31 downto 0);                -- w[i-1]
                             tb := win_b(31 downto 0);

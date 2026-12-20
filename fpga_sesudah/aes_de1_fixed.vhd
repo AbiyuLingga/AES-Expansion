@@ -1,16 +1,16 @@
--- DE1 Cyclone II | two-way RS232 AES-128 Key Expansion demonstration.
--- VERSI MASKED WORD-SERIAL , core = aes128_keyexp_ws (1 DOM S-Box, 1 word/iterasi).
--- SW8 = '0' -> masking AKTIF (default) ; SW8 = '1' -> masking dimatikan (pembanding).
--- SW9 = '0' -> 7-seg tampilkan Round Key ; SW9 = '1' -> 7-seg tampilkan Share 0 (SW7=0) / Share 1 (SW7=1).
--- LEDR0 menyala saat masking aktif; LEDG0 berkedip saat menunggu tombol KEY1 pada mode W<32hex>.
+-- Demonstrasi key expansion AES-128 pada DE1 Cyclone II melalui RS-232 dua arah.
+-- Arsitektur word-serial dengan masking, core aes128_keyexp_ws (1 DOM S-Box, 1 word per iterasi).
+-- SW8='0' mengaktifkan masking (bawaan); SW8='1' menonaktifkannya sebagai pembanding.
+-- SW9='0' menampilkan round key pada seven-segment; SW9='1' menampilkan share 0 (SW7=0) atau share 1 (SW7=1).
+-- LEDR0 menyala saat masking aktif; LEDG0 berkedip saat menunggu KEY1 pada mode W<32hex>.
 -- Python -> FPGA:
---   K<32 hex>\n : jalankan Key Expansion langsung dan kirim balik hasil
---   W<32 hex>\n : simpan key, balas R:WAIT_KEY1\r\n, tunggu dosen tekan KEY1 lalu jalankan & kirim hasil
+--   K<32 hex>\n: jalankan key expansion langsung dan kirim hasil.
+--   W<32 hex>\n: simpan kunci, balas R:WAIT_KEY1\r\n, tunggu KEY1 ditekan lalu jalankan dan kirim hasil.
 -- FPGA -> Python:
---   K00..K10:<32 hex>\r\n (round keys)
---   A00..A10:<32 hex>\r\n (Share 0)
---   B00..B10:<32 hex>\r\n (Share 1)
---   M:<mask_en>:<4 hex cycles>\r\n
+--   K00..K10:<32 hex>\r\n (round key)
+--   A00..A10:<32 hex>\r\n (share 0)
+--   B00..B10:<32 hex>\r\n (share 1)
+--   M:<mask_en>:<4 digit heksa jumlah siklus clock>\r\n
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -72,8 +72,8 @@ architecture rtl of aes_de1_fixed is
   signal mask_en : std_logic;
   signal latched_mask_en : std_logic := '1';
   signal exec_cycles : unsigned(15 downto 0) := (others=>'0');
-  -- Diagnostics: sticky flags sampai KEY0. LED1: RX start edge; LED2: decoded byte;
-  -- LED3: valid master key yang sudah komplit; LED0: AES finished / blink saat WAIT_KEY1.
+  -- Indikator diagnostik bertahan hingga KEY0. LED1: tepi awal RX; LED2: byte berhasil dibaca;
+  -- LED3: master key lengkap dan valid; LED0: AES selesai atau berkedip saat WAIT_KEY1.
   signal rx_input_s1, rx_input_s2, rx_input_old : std_logic := '1';
   signal rx_start_seen, rx_byte_seen : std_logic := '0';
   function seg7(x: std_logic_vector(3 downto 0)) return std_logic_vector is
@@ -99,7 +99,7 @@ architecture rtl of aes_de1_fixed is
     end case;
   end function;
 begin
-  -- Synchronize user controls to 50MHz system clock.
+  -- Sinkronkan kontrol pengguna ke clock sistem 50 MHz.
   process(CLOCK_50)
   begin
     if rising_edge(CLOCK_50) then
@@ -174,7 +174,7 @@ begin
       uart_txd      => UART_TXD
     );
 
-  -- FSM kendali: mendukung auto-run (K) dan konfirmasi fisik KEY1 (W).
+  -- FSM kendali mendukung eksekusi otomatis (K) dan konfirmasi fisik KEY1 (W).
   process(CLOCK_50)
   begin
     if rising_edge(CLOCK_50) then
@@ -231,7 +231,7 @@ begin
             if key1_old='1' and key1_s2='0' then
               phase <= START_CORE;
             elsif parsed_valid='1' then
-              -- Terima key baru dengan mulus bila demo diulang dari laptop
+              -- Terima kunci baru saat demonstrasi diulang dari laptop.
               active_key <= parsed_key;
               have_key   <= '1';
               ready      <= '0';
@@ -273,8 +273,8 @@ begin
     end if;
   end process;
 
-  -- Display 7-segment DE1: SW6..3 round (0..10), SW2..0 page (0..7),
-  -- SW9=0 -> Round Key, SW9=1 -> Share 0 (SW7=0) / Share 1 (SW7=1).
+  -- Tampilan seven-segment DE1: SW6..3 round (0..10), SW2..0 halaman (0..7),
+  -- SW9=0 menampilkan round key, SW9=1 share 0 (SW7=0) atau share 1 (SW7=1).
   process(bank,bank_a,bank_b,sw_s2,sw9_s2,ready)
     variable nr,pg:integer;
     variable src : std_logic_vector(127 downto 0);

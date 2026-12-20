@@ -1,5 +1,5 @@
--- Testbench AES-128 Key Expansion masked word-serial
--- 2 kunci uji x mask_en {1,0}: cek K0..K10, share0/share1, indeks, done, busy; total waktu <= 800 clock.
+-- Testbench key expansion AES-128 dengan masking pada arsitektur word-serial.
+-- Dua kunci uji x mask_en {1,0}: periksa K0..K10, share0/share1, indeks, done, busy; total <= 800 siklus clock.
 
 library ieee;
 use ieee.std_logic_1164.all;

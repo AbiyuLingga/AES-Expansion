@@ -2,13 +2,13 @@
 -- aes_masked_pkg : aritmetika medan komposit GF(((2^2)^2)^2) untuk DOM S-Box
 -- VHDL-93, sintesis Quartus II (Cyclone II).
 --
--- Tower field yang dipakai (dihitung & diverifikasi dengan derive.py):
+-- Susunan tower field yang digunakan (dihitung dan diperiksa dengan derive.py):
 --   GF(2^2) = GF(2)[W]/(W^2 + W + 1)            elemen 2 bit  (b1 b0)
 --   GF(2^4) = GF(2^2)[Y]/(Y^2 + Y + LAMBDA)     LAMBDA = 0x2
 --   GF(2^8) = GF(2^4)[Z]/(Z^2 + Z + NU)         NU     = 0x8
--- Matriks isomorfisma AES(0x11B) -> tower  : ROWS_M
--- Matriks (inverse-isomorfisma lalu bagian linear affine) : ROWS_OUT
--- Konstanta affine 0x63 ditambahkan pada SATU share saja (share 0).
+-- Matriks isomorfisme AES(0x11B) ke tower field: ROWS_M
+-- Matriks isomorfisme balik dan bagian linear transformasi afin: ROWS_OUT
+-- Konstanta afin 0x63 hanya ditambahkan pada share 0.
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -20,7 +20,7 @@ package aes_masked_pkg is
     subtype mword_t is std_logic_vector(31 downto 0);
     subtype key128_t is std_logic_vector(127 downto 0);
 
-    -- rows(j) = mask baris untuk bit keluaran j : y(j) = parity(rows(j) AND x)
+    -- rows(j) = mask baris untuk bit output j: y(j) = parity(rows(j) AND x)
     type rows8_t is array (0 to 7) of mbyte_t;
 
     constant LAMBDA   : gf4_t  := "10";

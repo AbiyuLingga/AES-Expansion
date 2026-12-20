@@ -105,7 +105,7 @@ def unpad16(payload: bytes) -> bytes:
 
 
 def mac_key_from_master(key: bytes) -> bytes:
-    # Demo-only key separation; do not use this handcrafted construction in production.
+    # Pemisahan kunci khusus demonstrasi; konstruksi ini tidak untuk penggunaan produksi.
     return hmac.new(key, b'DE1-FPGA-TEST-AES128-CBC-HMAC-MACKEY-v1', sha256).digest()
 
 

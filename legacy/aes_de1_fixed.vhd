@@ -1,10 +1,10 @@
--- AES-128 Key Expansion on original Terasic DE1 Cyclone II.
--- Standalone: auto-starts on FPGA configuration / KEY0 release.
--- KEY0 active-low reset and auto restart, KEY1 active-low manual restart.
--- SW7 selects public NIST test key, SW6..3 round 0..10, SW2..0 page 0..7.
--- 4x seven-segment displays one 16-bit page in hexadecimal.
--- All board pins use individual scalar top-level names so QSF Location can be audited.
--- Unmasked educational demonstration only; NEVER display actual secret keys.
+-- Key expansion AES-128 pada Terasic DE1 Cyclone II.
+-- Mode mandiri dimulai otomatis setelah konfigurasi FPGA atau pelepasan KEY0.
+-- KEY0 mereset dan memulai ulang otomatis, KEY1 memulai ulang manual; keduanya aktif rendah.
+-- SW7 memilih kunci uji NIST, SW6..3 round 0..10, SW2..0 halaman 0..7.
+-- Empat digit seven-segment menampilkan satu halaman 16 bit dalam heksadesimal.
+-- Nama port setiap pin dibuat terpisah agar pin assignment di QSF dapat diperiksa.
+-- Demonstrasi pembelajaran tanpa masking; jangan tampilkan kunci rahasia asli.
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -77,7 +77,7 @@ architecture rtl of aes_de1_fixed is
     signal heartbeat : unsigned(24 downto 0) := (others=>'0');
     function seg7(x: std_logic_vector(3 downto 0)) return std_logic_vector is
     begin
-        -- vector(6 downto 0) = G F E D C B A, active low
+        -- vector(6 downto 0) = G F E D C B A, aktif rendah.
         case x is
             when x"0" => return "1000000";
             when x"1" => return "1111001";
@@ -99,7 +99,7 @@ architecture rtl of aes_de1_fixed is
         end case;
     end function;
 begin
-    -- Synchronizers; DE1 button hardware already has Schmitt debouncing.
+    -- Sinkronisasi tombol; perangkat keras DE1 sudah meredam pantulan kontak dengan Schmitt trigger.
     process(CLOCK_50)
     begin
         if rising_edge(CLOCK_50) then
@@ -126,8 +126,8 @@ begin
         round_key=>core_rk, round_index=>core_idx,
         valid=>core_valid, done=>core_done, busy=>core_busy
     );
-    -- Power-up BOOT state automatically starts a new AES key schedule.
-    -- On RUNNING, capture each registered valid key into display bank.
+    -- State BOOT saat daya menyala memulai key expansion secara otomatis.
+    -- Pada RUNNING, simpan setiap keluaran kunci yang valid ke bank tampilan.
     process(CLOCK_50)
     begin
         if rising_edge(CLOCK_50) then
@@ -160,7 +160,7 @@ begin
             end if;
         end if;
     end process;
-    -- SW6..3: round index. SW2..0: 16-bit segment page.
+    -- SW6..3 memilih indeks round, SW2..0 halaman 16 bit.
     process(bank, sw_ff2, ready)
         variable round_no, page_no : integer;
     begin

@@ -1,12 +1,12 @@
--- VHDL-2008 Non-Invasive Side-Channel Trace Testbench: S-Box Isolation
--- Compares real RTL register switching activity (Hamming Distance & Hamming Weight) of:
---   1. Unmasked AES S-Box (lib_sebelum.aes128_keyexp_pkg.aes_sbox registered)
---   2. DOM Masked S-Box with mask_en = 1 (lib_sesudah.dom_sbox_ctrl + dom_sbox + lfsr_prng)
---   3. DOM Masked S-Box Control with mask_en = 0 (rnd=0, x0=0, x1=x)
+-- Testbench VHDL-2008 untuk trace side-channel tanpa mengubah core: pengujian S-Box secara terpisah.
+-- Bandingkan aktivitas switching register RTL (Hamming Distance dan Hamming Weight) pada:
+--   1. S-Box AES tanpa masking (lib_sebelum.aes128_keyexp_pkg.aes_sbox dengan register).
+--   2. DOM S-Box dengan masking, mask_en=1 (lib_sesudah.dom_sbox_ctrl + dom_sbox + lfsr_prng).
+--   3. S-Box DOM pembanding, mask_en=0 (rnd=0, x0=0, x1=x).
 --
--- Produces two CSV trace datasets per mode:
---   - sca_sbox_tvla.csv : 2000 traces (interleaved 1000 Fixed x=0x53 vs 1000 Random x)
---   - sca_sbox_cpa.csv  : 2000 traces (x = d xor K_SECRET, K_SECRET = 0x2B, known random d)
+-- Hasilkan dua kumpulan trace CSV per mode:
+--   - sca_sbox_tvla.csv: 2000 trace (1000 x tetap 0x53 dan 1000 x acak yang diselingi).
+--   - sca_sbox_cpa.csv: 2000 trace (x = d xor K_SECRET, K_SECRET=0x2B, d acak diketahui).
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -25,7 +25,7 @@ end entity tb_sca_sbox;
 architecture sim of tb_sca_sbox is
     constant N_TVLA    : integer := 2000;
     constant N_CPA     : integer := 2000;
-    constant N_CYCLES  : integer := 14; -- covers full dom_sbox_ctrl transaction
+    constant N_CYCLES  : integer := 14; -- Mencakup transaksi dom_sbox_ctrl lengkap.
     constant FIXED_X   : std_logic_vector(7 downto 0) := x"53";
     constant K_SECRET  : std_logic_vector(7 downto 0) := x"2B";
 
@@ -33,28 +33,28 @@ architecture sim of tb_sca_sbox is
     signal rst      : std_logic := '1';
     signal finished : boolean := false;
 
-    -- Stimulus signals
+    -- Sinyal stimulus.
     signal start_sb : std_logic := '0';
     signal x_plain  : std_logic_vector(7 downto 0) := (others => '0');
     signal x0_m, x1_m : mbyte_t := (others => '0');
     signal x0_u, x1_u : mbyte_t := (others => '0');
 
-    -- Free-running PRNGs (never reset between traces!)
+    -- PRNG berjalan terus dan tidak direset antarjejak.
     signal rnd_sbox : std_logic_vector(25 downto 0);
     signal rnd_mask : std_logic_vector(7 downto 0);
     constant ZERO26 : std_logic_vector(25 downto 0) := (others => '0');
 
-    -- DUT outputs
+    -- Keluaran modul yang diuji.
     signal m_ready, m_done : std_logic;
     signal m_y0, m_y1      : mbyte_t;
     signal u_ready, u_done : std_logic;
     signal u_y0, u_y1      : mbyte_t;
 
-    -- Baseline Unmasked S-Box registered stage (matches baseline aes128_keyexp SubWord register)
+    -- Tahap register S-Box baseline tanpa masking, sesuai register SubWord aes128_keyexp.
     signal base_in_reg  : std_logic_vector(7 downto 0) := (others => '0');
     signal base_out_reg : std_logic_vector(7 downto 0) := (others => '0');
 
-    -- Deterministic PRNG for testbench stimulus (xorshift32)
+    -- PRNG deterministik untuk stimulus testbench (xorshift32).
     function xorshift32(s : unsigned(31 downto 0)) return unsigned is
         variable x : unsigned(31 downto 0) := s;
     begin
@@ -78,7 +78,7 @@ architecture sim of tb_sca_sbox is
 begin
     clk <= not clk after 10 ns when not finished else '0';
 
-    -- Independent free-running LFSRs for DOM S-Box and input sharing
+    -- LFSR terpisah yang berjalan terus untuk S-Box DOM dan pembagian input menjadi share.
     u_prng_s : entity lib_sesudah.lfsr_prng
         generic map (OUT_W => 26, SEED => x"9E3779B97F4A7C15F39CC0605CEDC834")
         port map (clk => clk, rnd_out => rnd_sbox);
@@ -86,7 +86,7 @@ begin
         generic map (OUT_W => 8, SEED => x"A5A5A5A55A5A5A5AC3C3C3C33C3C3C3C")
         port map (clk => clk, rnd_out => rnd_mask);
 
-    -- Baseline unmasked S-Box register pipeline
+    -- Pipeline register S-Box baseline tanpa masking.
     process(clk)
     begin
         if rising_edge(clk) then
@@ -100,7 +100,7 @@ begin
         end if;
     end process;
 
-    -- DOM Masked S-Box (mask_en = 1)
+    -- DOM S-Box dengan masking (mask_en=1).
     u_dom_masked : entity lib_sesudah.dom_sbox_ctrl
         port map (
             clk => clk, rst => rst, start => start_sb,
@@ -108,7 +108,7 @@ begin
             ready => m_ready, done => m_done, y0 => m_y0, y1 => m_y1
         );
 
-    -- DOM S-Box Control (mask_en = 0 -> rnd=0, x0=0, x1=x)
+    -- S-Box DOM pembanding (mask_en=0 -> rnd=0, x0=0, x1=x).
     u_dom_unmasked : entity lib_sesudah.dom_sbox_ctrl
         port map (
             clk => clk, rst => rst, start => start_sb,
@@ -121,7 +121,7 @@ begin
         file f_cpa  : text open write_mode is "sca_sbox_cpa.csv";
         variable lbuf : line;
 
-        -- VHDL-2008 external names probing all internal registers of u_dom_masked
+        -- Nama eksternal VHDL-2008 untuk mengamati register internal u_dom_masked.
         alias m_xr0     is << signal u_dom_masked.xr0 : mbyte_t >>;
         alias m_xr1     is << signal u_dom_masked.xr1 : mbyte_t >>;
         alias m_yr0     is << signal u_dom_masked.yr0 : mbyte_t >>;
@@ -193,7 +193,7 @@ begin
         alias m_r8_0    is << signal u_dom_masked.u_sbox.r8_0 : mbyte_t >>;
         alias m_r8_1    is << signal u_dom_masked.u_sbox.r8_1 : mbyte_t >>;
 
-        -- VHDL-2008 external names probing all internal registers of u_dom_unmasked
+        -- Nama eksternal VHDL-2008 untuk mengamati register internal u_dom_unmasked.
         alias u_xr0     is << signal u_dom_unmasked.xr0 : mbyte_t >>;
         alias u_xr1     is << signal u_dom_unmasked.xr1 : mbyte_t >>;
         alias u_yr0     is << signal u_dom_unmasked.yr0 : mbyte_t >>;
@@ -335,7 +335,7 @@ begin
 
         procedure run_one_trace(x_in_v : std_logic_vector(7 downto 0)) is
         begin
-            -- Flush with one random pre-state so HD is realistic and unbiased across traces
+            -- Masukkan satu keadaan acak awal agar HD antarjejak tidak bias.
             wait until falling_edge(clk);
             m_val    := rnd_mask;
             x_plain  <= x_in_v;
@@ -371,7 +371,7 @@ begin
                 u_prev    := u_now;
             end loop;
 
-            -- Functional sanity assertion on every single trace!
+            -- Periksa kebenaran fungsi pada setiap trace.
             assert (m_y0 xor m_y1) = aes_sbox(x_in_v)
                 report "SCA SBOX ERROR: DOM masked mismatch" severity failure;
             assert (u_y0 xor u_y1) = aes_sbox(x_in_v)
@@ -397,12 +397,12 @@ begin
         wait until falling_edge(clk);
         rst <= '0';
 
-        -- Warm-up pipeline 10 cycles so LFSR and registers are initialized
+        -- Jalankan 10 siklus clock awal untuk menginisialisasi LFSR dan register.
         for w in 0 to 9 loop
             wait until rising_edge(clk);
         end loop;
 
-        -- ===== 1. TVLA DATASET (Fixed x=0x53 vs Random, ISO/NIST randomized coin-flip) =====
+        -- ===== 1. DATA TVLA (x tetap 0x53 dan x acak, pemilihan acak ISO/NIST) =====
         write_header(f_tvla, "group");
         for i in 0 to N_TVLA-1 loop
             rng := xorshift32(rng);
@@ -418,7 +418,7 @@ begin
         end loop;
         report "PASS: SCA S-Box TVLA dataset generated (2000 traces)" severity note;
 
-        -- ===== 2. CPA DATASET (x = d xor K_SECRET, K_SECRET = 0x2B) =====
+        -- ===== 2. DATA CPA (x = d xor K_SECRET, K_SECRET = 0x2B) =====
         write_header(f_cpa, "d_known");
         for i in 0 to N_CPA-1 loop
             rng := xorshift32(rng);

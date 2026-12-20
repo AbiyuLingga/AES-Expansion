@@ -1,5 +1,5 @@
--- UART RX 8N1, LSB first; 50 MHz / 115200 nominal.
--- Two-flop input synchronizer dan midpoint sampling.
+-- Penerima UART 8N1, LSB lebih dahulu; 50 MHz / 115200 nominal.
+-- Sinkronisasi input dengan dua tahap dan sampling di tengah bit.
 
 library ieee;
 use ieee.std_logic_1164.all;

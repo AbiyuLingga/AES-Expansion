@@ -1,5 +1,5 @@
--- UART transmitter: 50 MHz / 115200 baud, 8 data, no parity, 1 stop.
--- DE1 on-board MAX232 mengkonversi FPGA-level UART menjadi RS-232 DB9 signalling.
+-- Pengirim UART: 50 MHz / 115200 baud, 8 bit data, tanpa parity, 1 stop bit.
+-- MAX232 pada DE1 mengubah taraf sinyal UART FPGA ke RS-232 DB9.
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -12,8 +12,8 @@ entity uart_tx_8n1 is
     );
     port (
         clk : in std_logic;
-        rst : in std_logic; -- synchronous active-high
-        send : in std_logic; -- one-cycle pulse
+        rst : in std_logic; -- Sinkron, aktif tinggi.
+        send : in std_logic; -- Pulsa satu siklus clock.
         data_in : in std_logic_vector(7 downto 0);
         tx : out std_logic;
         busy : out std_logic;
@@ -54,7 +54,7 @@ begin
                         if send='1' then
                             data_reg <= data_in;
                             busy_reg <= '1';
-                            tx_reg <= '0'; -- start bit
+                            tx_reg <= '0'; -- Start bit.
                             state <= ST_START;
                         end if;
                     when ST_START =>
@@ -70,7 +70,7 @@ begin
                         if tick_count = TICKS_PER_BIT-1 then
                             tick_count <= 0;
                             if bit_count = 7 then
-                                tx_reg <= '1'; -- stop bit
+                                tx_reg <= '1'; -- Stop bit.
                                 state <= ST_STOP;
                             else
                                 bit_count <= bit_count + 1;

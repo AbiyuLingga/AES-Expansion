@@ -1,10 +1,10 @@
 -- Mengirimkan status tunggu KEY1 atau hasil AES lengkap sebagai ASCII.
--- Mode send_wait_msg : R:WAIT_KEY1 CR LF (13 bytes).
+-- Mode send_wait_msg: R:WAIT_KEY1 CR LF (13 byte).
 -- Mode start_dump    :
---   K00..K10:32_HEX CR LF  (11 round keys ter-rekombinasi)
---   A00..A10:32_HEX CR LF  (11 Share 0 aktual dari FPGA)
---   B00..B10:32_HEX CR LF  (11 Share 1 aktual dari FPGA)
---   M:<mask_flag>:<4_HEX_CYCLES> CR LF (telemetri hardware DE1)
+--   K00..K10:32_HEX CR LF (11 round key hasil rekombinasi)
+--   A00..A10:32_HEX CR LF (11 share 0 aktual dari FPGA)
+--   B00..B10:32_HEX CR LF (11 share 1 aktual dari FPGA)
+--   M:<mask_flag>:<4_HEX_CYCLES> CR LF (telemetri perangkat keras DE1)
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -15,12 +15,12 @@ entity aes_uart_dump is
     port (
         clk           : in  std_logic;
         rst           : in  std_logic;
-        start_dump    : in  std_logic; -- single pulse setelah bank ready
-        send_wait_msg : in  std_logic; -- single pulse kirim R:WAIT_KEY1\r\n
+        start_dump    : in  std_logic; -- Pulsa tunggal setelah bank siap.
+        send_wait_msg : in  std_logic; -- Pulsa tunggal untuk mengirim R:WAIT_KEY1\r\n.
         mask_flag     : in  std_logic;
         exec_cycles   : in  std_logic_vector(15 downto 0);
         round_sel     : out std_logic_vector(3 downto 0);
-        bank_sel      : out std_logic_vector(1 downto 0); -- 00=K, 01=A(share0), 10=B(share1)
+        bank_sel      : out std_logic_vector(1 downto 0); -- 00=K, 01=A(share 0), 10=B(share 1).
         key_data      : in  std_logic_vector(127 downto 0);
         dump_busy     : out std_logic;
         uart_txd      : out std_logic
@@ -117,15 +117,15 @@ begin
                                             if bank_idx = 0 then
                                                 tx_byte <= x"4B"; -- K
                                             elsif bank_idx = 1 then
-                                                tx_byte <= x"41"; -- A (Share 0)
+                                                tx_byte <= x"41"; -- A (share 0)
                                             else
-                                                tx_byte <= x"42"; -- B (Share 1)
+                                                tx_byte <= x"42"; -- B (share 1)
                                             end if;
                                         when 1 => tx_byte <=
                                             std_logic_vector(to_unsigned(48 + (round_no / 10), 8));
                                         when 2 => tx_byte <=
                                             std_logic_vector(to_unsigned(48 + (round_no mod 10), 8));
-                                        when 3 => tx_byte <= x"3A"; -- colon
+                                        when 3 => tx_byte <= x"3A"; -- Tanda titik dua.
                                         when 4 to 35 =>
                                             n := char_pos - 4;
                                             tx_byte <= nibble_to_ascii(

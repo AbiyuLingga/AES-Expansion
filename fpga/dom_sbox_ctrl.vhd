@@ -1,16 +1,16 @@
 
--- dom_sbox_ctrl : FSM pengendali DOM Masked S-Box (satu byte per transaksi)
+-- dom_sbox_ctrl: FSM pengendali DOM S-Box dengan masking, satu byte per transaksi.
 -- Alur:
 --   IDLE(ready=1) -start-> INPUT_CAPTURE -> RANDOM_REQ -(rnd_valid=1)->
 --   PIPELINE_RUN -(stage_count=8)-> OUTPUT_CAPTURE -> DONE(done=1) -> IDLE
 --
---  INPUT_CAPTURE  : x0,x1 (share masukan) disimpan ke register masukan
---  RANDOM_REQ     : menunggu rnd_valid=1 (sumber acak siap); self-loop jika 0
---  PIPELINE_RUN   : stage_count 0..8 = 9 clock (= jumlah register dom_sbox);
---                     data diluncurkan ke pipeline pada stage_count = 0
---  OUTPUT_CAPTURE : y0,y1 (share keluaran) disimpan ke register keluaran
---  DONE_ST           : done=1 selama 1 clock; hasil stabil
--- Pada DOM S-Box 9 register, hasil valid tepat pada clock setelah stage_count=8.
+--  INPUT_CAPTURE: x0 dan x1 (share input) disimpan ke register input.
+--  RANDOM_REQ: menunggu rnd_valid=1; tetap di keadaan ini jika bernilai 0.
+--  PIPELINE_RUN: stage_count 0..8, yaitu 9 siklus clock sesuai jumlah register dom_sbox;
+--                     Data masuk ke pipeline saat stage_count = 0.
+--  OUTPUT_CAPTURE: y0 dan y1 (share output) disimpan ke register output.
+--  DONE_ST: done=1 selama satu siklus clock; hasil stabil.
+-- Hasil DOM S-Box dengan 9 tahap pipeline valid pada siklus clock setelah stage_count=8.
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -21,7 +21,7 @@ entity dom_sbox_ctrl is
     port (
         clk       : in  std_logic;
         rst       : in  std_logic;
-        start     : in  std_logic;                        -- pulsa 1 clock saat ready=1
+        start     : in  std_logic;                        -- Pulsa satu siklus clock saat ready=1.
         x0, x1    : in  mbyte_t;
         rnd       : in  std_logic_vector(25 downto 0);
         rnd_valid : in  std_logic;

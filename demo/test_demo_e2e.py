@@ -161,12 +161,12 @@ class TestAesFpgaDemo(unittest.TestCase):
         th.start()
         try:
             base = f"http://127.0.0.1:{port}"
-            # Index HTML
+            # Halaman utama HTML.
             with urllib.request.urlopen(f"{base}/") as r:
                 self.assertEqual(r.status, 200)
                 self.assertIn(b"AES-128 Key Expansion", r.read())
 
-            # Results API (SCA + Quartus + Waveforms)
+            # API hasil (SCA, Quartus, dan waveform).
             with urllib.request.urlopen(f"{base}/api/results/all") as r:
                 data = json.loads(r.read().decode("utf-8"))
                 self.assertIsNotNone(data["sca"])
@@ -177,12 +177,12 @@ class TestAesFpgaDemo(unittest.TestCase):
                 self.assertTrue(data["sca"]["sbox_tvla"]["dom_masked_on"]["pass_tvla"])
                 self.assertFalse(data["sca"]["sbox_tvla"]["baseline_unmasked"]["pass_tvla"])
 
-            # SVG download endpoint
+            # Rute unduhan SVG.
             with urllib.request.urlopen(f"{base}/api/results/svg/fig_tvla_sbox.svg") as r:
                 self.assertEqual(r.status, 200)
                 self.assertIn(b"<svg", r.read())
 
-            # Start full encrypt -> FPGA expansion -> decrypt demo
+            # Mulai demonstrasi enkripsi, ekspansi di FPGA, lalu dekripsi.
             req = urllib.request.Request(
                 f"{base}/api/demo/start",
                 data=json.dumps({
@@ -197,7 +197,7 @@ class TestAesFpgaDemo(unittest.TestCase):
             with urllib.request.urlopen(req) as r:
                 self.assertEqual(r.status, 200)
 
-            # Wait for completion
+            # Tunggu proses selesai.
             st = None
             for _ in range(40):
                 with urllib.request.urlopen(f"{base}/api/demo/status") as r:

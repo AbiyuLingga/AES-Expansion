@@ -1,5 +1,5 @@
--- Verify two complete schedules and all 256 S-Box values.
--- Report every round key and export NIST key schedule to TXT.
+-- Periksa dua key schedule lengkap dan 256 nilai S-Box.
+-- Laporkan setiap round key dan simpan key schedule NIST ke TXT.
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -29,7 +29,7 @@ begin
         variable expected : keys_t;
         variable waits : natural;
     begin
-        -- Full S-Box truth table against independent reference array.
+        -- Bandingkan seluruh tabel S-Box dengan array referensi yang terpisah.
         for i in 0 to 255 loop
             assert aes_sbox(std_logic_vector(to_unsigned(i,8))) = SBOX_REFERENCE(i)
                 report "ERROR: S-Box mismatch at byte " & integer'image(i)

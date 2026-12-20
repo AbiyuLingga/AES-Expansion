@@ -1,4 +1,4 @@
-# Buka waveform AES-Sebelum di Questa GUI: vsim -do sim/open_wave_sebelum.do
+# Buka waveform AES-Sebelum di antarmuka Questa: vsim -do sim/open_wave_sebelum.do
 catch {quit -sim}
 cd fpga_sebelum
 if {[file exists work]} {vdel -lib work -all}

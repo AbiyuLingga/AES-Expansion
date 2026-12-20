@@ -1,11 +1,11 @@
 
--- DE1 Cyclone II | two-way RS232 AES-128 Key Expansion demonstration.
--- VERSI MASKED WORD-SERIAL , core = aes128_keyexp_ws (1 DOM S-Box, 1 word/iterasi).
--- SW8 = '0' -> masking AKTIF (default) ; SW8 = '1' -> masking dimatikan (pembanding).
+-- Demonstrasi key expansion AES-128 pada DE1 Cyclone II melalui RS-232 dua arah.
+-- Arsitektur word-serial dengan masking, core aes128_keyexp_ws (1 DOM S-Box, 1 word per iterasi).
+-- SW8='0' mengaktifkan masking (bawaan); SW8='1' menonaktifkannya sebagai pembanding.
 -- LEDR0 menyala saat masking aktif.
--- Python -> FPGA: Input Key, 32 hex digits
--- FPGA -> Python: K00:32 hex s.d  K10:32 hex
--- 11 round keys dan shares juga disimpan untuk seven-segment display di FPGA DE1.
+-- Python ke FPGA: kunci masukan 32 digit heksa.
+-- FPGA ke Python: K00:32 digit heksa sampai K10:32 digit heksa.
+-- Sebelas round key dan kedua share-nya disimpan untuk tampilan seven-segment DE1.
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -58,8 +58,8 @@ architecture rtl of aes_de1_fixed is
   signal core_sa, core_sb : std_logic_vector(127 downto 0);
   signal bank_a, bank_b : bank_t := (others=>(others=>'0'));
   signal mask_en : std_logic;
-  -- Diagnostics: sticky flags sampai KEY0. LED1: RX start edge; LED2: decoded byte;
-  -- LED3: valid master key yang sudah komplit; LED0: AES finished (selesai).
+  -- Indikator diagnostik bertahan hingga KEY0. LED1: tepi awal RX; LED2: byte berhasil dibaca;
+  -- LED3: master key lengkap dan valid; LED0: proses AES selesai.
   signal rx_input_s1, rx_input_s2, rx_input_old : std_logic := '1';
   signal rx_start_seen, rx_byte_seen : std_logic := '0';
   function seg7(x: std_logic_vector(3 downto 0)) return std_logic_vector is
@@ -85,7 +85,7 @@ architecture rtl of aes_de1_fixed is
     end case;
   end function;
 begin
-  -- Synchronize user controls to 50MHz system clock.
+  -- Sinkronkan kontrol pengguna ke clock sistem 50 MHz.
   process(CLOCK_50)
   begin
     if rising_edge(CLOCK_50) then
@@ -133,8 +133,8 @@ begin
              round_sel=>dump_round,key_data=>dump_key,dump_busy=>dump_busy,
              uart_txd=>UART_TXD);
 
-  -- Hanya menerima serial command baru ketika tidak ada AES job / dump sedang terjadi.
-  -- KEY1 mengetes key yang terakhir diterima. Jika tidak ada, akan mengetes public key. 
+  -- Terima perintah serial baru hanya saat ekspansi dan pengiriman hasil tidak berlangsung.
+  -- KEY1 menguji ulang kunci terakhir; jika belum ada, gunakan kunci uji publik. 
   process(CLOCK_50)
   begin
     if rising_edge(CLOCK_50) then
@@ -190,7 +190,7 @@ begin
     end if;
   end process;
 
-  -- Display sama dengan original: SW6..3 round, SW2..0 page.
+  -- Tampilan mengikuti rancangan awal: SW6..3 round, SW2..0 halaman.
   process(bank,bank_a,bank_b,sw_s2,sw9_s2,ready)
     variable nr,pg:integer;
     variable src : std_logic_vector(127 downto 0);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Offline Local Web Server for DE1 Cyclone II AES-128 Key Expansion Presentation Dashboard.
+"""Web server lokal untuk dashboard demo key expansion AES-128 pada DE1 Cyclone II.
 
-Zero external dependencies beyond Python 3 stdlib + pyserial.
+Dependensi: Python 3 standard library + pyserial.
 Run: python3 demo/server.py --port 8080
 """
 from __future__ import annotations
@@ -127,7 +127,7 @@ class DemoStateManager:
 
         def run_job() -> None:
             try:
-                # Stage 1: Encrypt in laptop BEFORE contacting FPGA (matches Catatan Dosen #2)
+                # Tahap 1: enkripsi di laptop sebelum menghubungi FPGA .
                 sw_roundkeys = key_expansion(key_bytes)
                 envelope = encrypt_cbc_hmac(key_bytes, sw_roundkeys, plaintext.encode("utf-8"))
                 self._update(
@@ -137,7 +137,7 @@ class DemoStateManager:
                 )
                 self._log_event("ENCRYPT", f"Ciphertext dibuat di laptop ({len(envelope['ciphertext_hex'])//2} byte).")
 
-                # Stage 2 & 3: Key Expansion on physical DE1 FPGA (or explicit offline fallback)
+                # Tahap 2 dan 3: key expansion di FPGA DE1 fisik atau mode simulasi tanpa perangkat keras.
                 if mode == "offline":
                     self._log_event("OFFLINE", "Mode simulasi offline aktif (bukan FPGA fisik).")
                     fpga_res = simulate_offline_expansion(key_bytes, mask_en=offline_mask)
@@ -156,7 +156,7 @@ class DemoStateManager:
                         serial_factory=sf,
                     )
 
-                # Stage 4: Decrypt ciphertext in laptop using ONLY round keys from FPGA DE1!
+                # Tahap 4: dekripsi ciphertext di laptop hanya memakai round key dari FPGA DE1.
                 decrypted = decrypt_cbc_hmac(key_bytes, fpga_res.round_keys, envelope).decode("utf-8")
                 ok = decrypted == plaintext
                 saved = save_demo_record(HASIL_DIR, fpga_res, plaintext, envelope, decrypted)
@@ -283,7 +283,7 @@ def load_json_safe(path: Path) -> dict | None:
 def make_handler(manager: DemoStateManager):
     class DashboardHandler(BaseHTTPRequestHandler):
         def log_message(self, fmt: str, *args) -> None:
-            # Keep terminal output concise
+            # Ringkas keluaran terminal.
             pass
 
         def _send_json(self, data: Any, status: int = 200) -> None:
@@ -339,7 +339,7 @@ def make_handler(manager: DemoStateManager):
                 self._send_file(RESULTS_DIR / name, "image/svg+xml", download_name=name)
                 return
 
-            # Static files
+            # Berkas statis.
             rel = "index.html" if p in ("/", "") else p.lstrip("/")
             target = (STATIC_DIR / rel).resolve()
             if not str(target).startswith(str(STATIC_DIR.resolve())):

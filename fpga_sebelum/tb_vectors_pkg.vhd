@@ -1,4 +1,4 @@
--- VHDL-93 test-only constants, NOT added to Quartus project.
+-- Konstanta VHDL-93 khusus pengujian, tidak dimasukkan ke proyek Quartus.
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

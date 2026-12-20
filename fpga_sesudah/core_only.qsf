@@ -1,4 +1,4 @@
-# Cyclone II EP2C20F484C7 Core-Only Benchmark: AES-Sesudah (DOM Masked Word-Serial)
+# Uji core AES-Sesudah dengan DOM word-serial pada Cyclone II EP2C20F484C7.
 set_global_assignment -name FAMILY "Cyclone II"
 set_global_assignment -name DEVICE EP2C20F484C7
 set_global_assignment -name TOP_LEVEL_ENTITY core_bench_wrap

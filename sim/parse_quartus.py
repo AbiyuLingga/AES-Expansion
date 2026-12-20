@@ -51,7 +51,7 @@ def parse_sta_rpt(path: Path) -> dict:
     txt = path.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
     out: dict = {}
 
-    # Slow Model Fmax Summary table:
+    # Contoh tabel Slow Model Fmax Summary:
     # ; Slow Model Fmax Summary ;
     # +---+...+
     # ; Fmax ; Restricted Fmax ; Clock Name ; Note ;
@@ -156,7 +156,7 @@ def enrich_timing_metrics(entry: dict, cycles: int, clock_mhz: float = 50.0) -> 
         entry["throughput_fmax_kps"] = round((fmax * 1e6) / cycles, 1)
     dyn = entry.get("power", {}).get("core_dynamic_mw")
     if dyn is not None:
-        # Energy per key expansion (nJ) = Power (mW) * Time (us) = nJ
+        # Energi per key expansion (nJ) = daya (mW) * waktu (us) = nJ.
         entry["core_dynamic_energy_nj"] = round(dyn * entry["latency_50mhz_us"], 2)
     return entry
 
@@ -179,7 +179,7 @@ def main() -> None:
     for key, label, out_dir, rev, cycles in targets:
         fit = parse_fit_summary(out_dir / f"{rev}.fit.summary")
         if key == "sesudah_core":
-            # Report pure aes128_keyexp_ws entity (excluding 3:1 pin-fit mux wrapper) for fair comparison
+            # Laporkan entitas aes128_keyexp_ws saja, tanpa wrapper mux 3:1 penyesuai pin, agar perbandingan dilakukan dengan kondisi setara.
             pure = parse_entity_fit_row(out_dir / f"{rev}.fit.rpt", r"\|aes128_keyexp_ws:u_core\|")
             dom = parse_entity_fit_row(out_dir / f"{rev}.fit.rpt", r"\|dom_sbox:u_sbox\|")
             if pure:
@@ -202,7 +202,7 @@ def main() -> None:
         enrich_timing_metrics(entry, cycles)
         result["targets"][key] = entry
 
-    # Ratios for executive summary
+    # Rasio untuk ringkasan hasil.
     sc = result["targets"]["sebelum_core"]
     mc = result["targets"]["sesudah_core"]
     sd = result["targets"]["sebelum_de1"]
@@ -220,7 +220,7 @@ def main() -> None:
     out_json = RES_DIR / "quartus_comparison.json"
     out_json.write_text(json.dumps(result, indent=2), encoding="utf-8")
 
-    # Also emit clean Markdown table for report/slides
+    # Buat juga tabel Markdown untuk laporan dan presentasi.
     md_lines = [
         "# Perbandingan Hardware Cyclone II EP2C20F484C7 (Quartus II 13.0sp1)",
         "",

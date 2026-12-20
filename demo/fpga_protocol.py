@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Unified RS-232 UART protocol driver for Terasic DE1 Cyclone II AES-128 Key Expansion.
+"""Driver protokol UART RS-232 untuk key expansion AES-128 pada DE1 Cyclone II.
 
-Supports:
-  - AES-Sesudah upgraded protocol:
-      PC -> FPGA: W<32hex>\n (wait physical KEY1 press) or K<32hex>\n (auto-execute)
+Mode yang didukung:
+  - AES-Sesudah:
+      PC -> FPGA: W<32hex>\n (tunggu KEY1) atau K<32hex>\n (langsung)
       FPGA -> PC: [R:WAIT_KEY1\r\n] -> K00..K10, A00..A10 (Share 0), B00..B10 (Share 1), M:<mask>:<cyc>
-  - AES-Sebelum baseline protocol:
+  - AES-Sebelum (baseline):
       PC -> FPGA: K<32hex>\n
       FPGA -> PC: K00..K10
-  - Listen-only mode (for physical KEY1 re-presses on DE1 to inspect fresh LFSR shares / SW8 toggle).
+  - Mode listen: menerima hasil saat KEY1 ditekan ulang di DE1 (share LFSR baru / perubahan SW8).
 """
 from __future__ import annotations
 import csv
@@ -47,7 +47,7 @@ def list_serial_ports() -> list[dict]:
     for p in list_ports.comports():
         desc = p.description or ""
         hwid = p.hwid or ""
-        # Skip dummy Linux motherboard ttyS* placeholders with no hardware attached
+        # Abaikan port bawaan Linux ttyS* yang tidak terhubung ke perangkat keras.
         if p.device.startswith("/dev/ttyS") and (desc == "n/a" or hwid == "n/a"):
             continue
         out.append({
@@ -55,7 +55,7 @@ def list_serial_ports() -> list[dict]:
             "description": desc,
             "hwid": hwid,
         })
-    # Sort USB serial adapters (ttyUSB, COM) to top
+    # Tampilkan adaptor serial USB (ttyUSB, COM) di urutan atas.
     out.sort(key=lambda x: (0 if ("ttyUSB" in x["device"] or x["device"].upper().startswith("COM")) else 1, x["device"]))
     return out
 
@@ -147,7 +147,7 @@ def _read_fpga_stream(
 
         raw = dev.readline()
         if not raw:
-            # If baseline bitstream (no A/B/M lines) finished K10 and stayed quiet > 0.35s, finish gracefully
+            # Jika bitstream baseline tanpa baris A/B/M selesai mengirim K10 dan tidak mengirim lagi selama > 0,35 s, akhiri pembacaan.
             if len(k_map) == 11 and not expect_shares and got_k10_at and (time.monotonic() - got_k10_at) > 0.35:
                 break
             if len(k_map) == 11 and len(a_map) == 0 and got_k10_at and (time.monotonic() - got_k10_at) > 0.6:
@@ -304,7 +304,7 @@ def request_fpga_expansion(
 
 
 def simulate_offline_expansion(key: bytes, mask_en: bool = True) -> FpgaExpansionResult:
-    """Software-only emergency fallback (clearly labeled as NOT physical FPGA)."""
+    """Simulasi software tanpa FPGA, hasil ditandai SIMULASI_OFFLINE_BUKAN_FPGA."""
     import os
     rk = key_expansion(key)
     s0, s1 = [], []

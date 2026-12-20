@@ -1,6 +1,6 @@
--- ASCII protocol: K followed by exactly 32 hex digits, optional CR, then LF.
--- e.g. K2B7E151628AED2A6ABF7158809CF4F3C\n
--- Emits one-cycle key_valid with 128-bit key_value.
+-- Protokol ASCII: K diikuti tepat 32 digit heksa, CR opsional, lalu LF.
+-- Contoh: K2B7E151628AED2A6ABF7158809CF4F3C\n
+-- key_valid aktif satu siklus clock dengan key_value 128 bit.
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -63,7 +63,7 @@ begin
               key_pulse<='1';
               state<=P_IDLE;
             elsif byte_in=x"0D" then
-              null; -- tolerate CRLF from terminal
+              null; -- Izinkan CRLF dari terminal.
             else
               state<=P_IDLE;
             end if;

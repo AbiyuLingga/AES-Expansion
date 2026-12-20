@@ -1,6 +1,6 @@
--- Thin benchmark wrapper for aes128_keyexp_ws so it fits natively within
--- Cyclone II EP2C20F484C7's 315 user I/O pins (Web Edition, no VIRTUAL_PIN license)
--- while keeping round_key, share0_out, and share1_out fully preserved.
+-- Wrapper uji aes128_keyexp_ws agar muat dalam batas
+-- 315 pin I/O pengguna Cyclone II EP2C20F484C7 (Web Edition tanpa lisensi VIRTUAL_PIN),
+-- tanpa menghilangkan keluaran round_key, share0_out, dan share1_out.
 library ieee;
 use ieee.std_logic_1164.all;
 

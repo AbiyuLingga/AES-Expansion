@@ -1,4 +1,4 @@
-# Buka waveform AES-Sesudah (DOM Masked) di Questa GUI: vsim -do sim/open_wave_sesudah.do
+# Buka waveform AES-Sesudah dengan DOM di antarmuka Questa: vsim -do sim/open_wave_sesudah.do
 catch {quit -sim}
 cd fpga_sesudah
 if {[file exists work]} {vdel -lib work -all}

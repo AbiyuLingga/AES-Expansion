@@ -1,4 +1,4 @@
--- Lightweight post-fit VCD stimulus for core_bench_wrap (Quartus PowerPlay)
+-- Stimulus VCD setelah fitting sederhana untuk core_bench_wrap (Quartus PowerPlay).
 library ieee;
 use ieee.std_logic_1164.all;
 use work.tb_vectors_pkg.all;

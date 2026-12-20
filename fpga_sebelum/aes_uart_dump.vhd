@@ -1,6 +1,6 @@
--- Sends all 11 round keys as ASCII after AES finishes.
--- Each line: K00:32_HEX_DIGITS CR LF (38 bytes).
--- This educational code transmits PUBLIC NIST test keys: never use real secret keys.
+-- Kirim kesebelas round key dalam ASCII setelah AES selesai.
+-- Format tiap baris: K00:32_HEX_DIGITS CR LF (38 byte).
+-- Program pembelajaran ini mengirim kunci uji NIST publik; jangan gunakan kunci rahasia asli.
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -10,8 +10,8 @@ entity aes_uart_dump is
     port (
         clk : in std_logic;
         rst : in std_logic;
-        start_dump : in std_logic; -- single pulse after bank is ready
-        round_sel : out std_logic_vector(3 downto 0); -- selects key from top's bank
+        start_dump : in std_logic; -- Pulsa tunggal setelah bank siap.
+        round_sel : out std_logic_vector(3 downto 0); -- Pemilih kunci dari bank pada modul utama.
         key_data : in std_logic_vector(127 downto 0);
         dump_busy : out std_logic;
         uart_txd : out std_logic
@@ -75,7 +75,7 @@ begin
                                     std_logic_vector(to_unsigned(48 + (round_no / 10), 8));
                                 when 2 => tx_byte <=
                                     std_logic_vector(to_unsigned(48 + (round_no mod 10), 8));
-                                when 3 => tx_byte <= x"3A"; -- colon
+                                when 3 => tx_byte <= x"3A"; -- Tanda titik dua.
                                 when 4 to 35 =>
                                     n := char_pos - 4;
                                     tx_byte <= nibble_to_ascii(

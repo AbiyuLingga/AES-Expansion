@@ -1,9 +1,9 @@
 
--- lfsr_prng : pembangkit data acak untuk masking (128-bit Fibonacci LFSR,
+-- lfsr_prng: pembangkit bit pseudorandom untuk masking (LFSR Fibonacci 128 bit,
 --             polinomial primitif x^128 + x^126 + x^101 + x^99 + 1, XAPP052).
--- Setiap clock LFSR dimajukan OUT_W langkah sekaligus (loop di-unroll
+-- Setiap siklus clock, LFSR dimajukan OUT_W langkah sekaligus (loop di-unroll
 -- menjadi jaringan XOR), sehingga OUT_W bit di rnd_out selalu bit baru
--- (tidak saling geser dari clock sebelumnya).
+-- (tidak saling bergeser dari siklus clock sebelumnya).
 
 library ieee;
 use ieee.std_logic_1164.all;

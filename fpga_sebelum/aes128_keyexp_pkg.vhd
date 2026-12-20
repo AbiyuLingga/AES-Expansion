@@ -1,5 +1,5 @@
--- AES-128 Key Expansion helpers - FIPS 197, fixed S-Box LUT, UNMASKED.
--- VHDL-93, synthesizable for Quartus II Cyclone II.
+-- Fungsi pendukung key expansion AES-128 sesuai FIPS 197, menggunakan LUT S-Box tetap tanpa masking.
+-- VHDL-93, dapat disintesis dengan Quartus II untuk Cyclone II.
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

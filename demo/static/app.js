@@ -1,9 +1,9 @@
-/* Terasic DE1 AES-128 Hardware Instrument Bench Logic */
+/* Antarmuka demonstrasi AES-128 Terasic DE1. */
 (() => {
   const NIST_KEY = "2B7E151628AED2A6ABF7158809CF4F3C";
   const SEQ_KEY = "000102030405060708090A0B0C0D0E0F";
 
-  // Standard 7-segment bitmask: [a, b, c, d, e, f, g]
+  // Pola bit standar seven-segment: [a, b, c, d, e, f, g].
   const SEG_MAP = {
     "0": [1,1,1,1,1,1,0], "1": [0,1,1,0,0,0,0], "2": [1,1,0,1,1,0,1], "3": [1,1,1,1,0,0,1],
     "4": [0,1,1,0,0,1,1], "5": [1,0,1,1,0,1,1], "6": [1,0,1,1,1,1,1], "7": [1,1,1,0,0,0,0],
@@ -15,7 +15,7 @@
   let lastFpga = null;
   let pollTimer = null;
 
-  // Interactive DE1 Front-Panel Switch State (SW9..SW0)
+  // Keadaan saklar interaktif pada panel DE1 (SW9..SW0).
   const sw = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; // index 0 = SW0 .. index 9 = SW9
 
   let activeScaChart = "tvla_sbox";
@@ -35,14 +35,14 @@
     return `${h.slice(0, 8)}..${h.slice(-6)}`;
   }
 
-  // ---------------- Theme Toggle ----------------
+  // Penggantian tema tampilan.
   $("btnThemeToggle").addEventListener("click", () => {
     const next = (document.documentElement.getAttribute("data-theme") || "light") === "light" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", next);
     $("btnThemeToggle").textContent = next === "light" ? "Dark" : "Light";
   });
 
-  // ---------------- Main Channel Tabs ----------------
+  // Tab utama.
   document.querySelectorAll(".ch-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".ch-tab").forEach((b) => {
@@ -56,7 +56,7 @@
     });
   });
 
-  // ---------------- Ledger Sub-Tabs ----------------
+  // Subtab tabel hasil.
   document.querySelectorAll(".ltab").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".ltab").forEach((b) => {
@@ -70,7 +70,7 @@
     });
   });
 
-  // ---------------- Real Vector 7-Segment Display (HEX3..HEX0) ----------------
+  // Tampilan vektor seven-segment (HEX3..HEX0).
   function drawDigitSvg(ch) {
     const m = SEG_MAP[ch.toUpperCase()] || [0,0,0,0,0,0,0];
     const on = "#FF5232";
@@ -111,7 +111,7 @@
     $("segSub").textContent = ctx;
     $("swDecodeText").textContent = `SW9=${sw[9]} ${view === "K" ? "Key" : view === "A" ? "Share0" : "Share1"}, Rnd=${r}, Pg=${p}`;
 
-    // Render 10 interactive slide switches SW9..SW0
+    // Tampilkan 10 saklar interaktif SW9..SW0.
     const roles = ["P0", "P1", "P2", "R0", "R1", "R2", "R3", "S0/1", "Mask", "View"];
     const deck = $("swDeck");
     deck.innerHTML = "";
@@ -156,7 +156,7 @@
     if (g0 === "wait") $("ledG0").classList.add("wait");
   }
 
-  // ---------------- Serial Ports & Presets ----------------
+  // Port serial dan pilihan awal.
   async function refreshPorts() {
     const sel = $("serialPort");
     const prev = sel.value;
@@ -188,7 +188,7 @@
     $("masterKeyInput").value = Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
   });
 
-  // ---------------- Live Demo Actions ----------------
+  // Kendali demonstrasi.
   async function startDemo() {
     const payload = {
       plaintext: $("plaintextInput").value,
@@ -373,7 +373,7 @@
     });
   }
 
-  // ---------------- Tab 2: Tektronix-Style SCA Scope ----------------
+  // Tab 2: osiloskop SCA.
   function buildScopeSvg({ series, xValues, xlabel, ylabel, hlines = [], yMin = null, yMax = null, highlightX = null }) {
     const W = 980, H = 380, pl = 66, pr = 22, pt = 18, pb = 48;
     const pw = W - pl - pr, ph = H - pt - pb;
@@ -394,7 +394,7 @@
     let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" style="background:#0B0E0C;font-family:'IBM Plex Mono',monospace">`;
     svg += `<rect x="${pl}" y="${pt}" width="${pw}" height="${ph}" fill="#0D110F" stroke="#2D3630" stroke-width="1.2"/>`;
 
-    // Graticule lines & ticks
+    // Garis kisi dan penanda skala.
     for (let i = 0; i <= 4; i++) {
       const yv = lo + ((hi - lo) * i) / 4;
       const yp = sy(yv);
@@ -562,7 +562,7 @@
   });
   $("chkShowRecomb").addEventListener("change", (e) => { showRecomb = e.target.checked; renderSca(); });
 
-  // ---------------- Tab 3: EP2C20 Silicon Die ----------------
+  // Tab 3: peta chip EP2C20.
   function renderQuartus() {
     const q = cached.quartus;
     if (!q) return;
@@ -572,7 +572,7 @@
     const leRatio = (b.fit.total_les / a.fit.total_les).toFixed(2);
     const fmaxRatio = (b.sta.fmax_mhz / a.sta.fmax_mhz).toFixed(2);
 
-    // 200-block Cyclone II EP2C20 die matrix
+    // Matriks 200 blok Cyclone II EP2C20.
     const totalBlocks = 200;
     const domBlocks = Math.max(1, Math.round((b.fit.le_pct / 100) * totalBlocks));
     const sboxBlocks = isCore ? Math.max(1, Math.round((331 / 18752) * totalBlocks)) : Math.max(1, Math.round((1568 / 18752) * totalBlocks));
@@ -643,7 +643,7 @@
     });
   });
 
-  // ---------------- Tab 4: Recessed Logic Analyzer ----------------
+  // Tab 4: logic analyzer.
   function renderWave() {
     const waves = cached.waveforms;
     if (!waves || !waves[activeWaveKey]) return;
@@ -770,7 +770,7 @@
     });
   });
 
-  // ---------------- Boot ----------------
+  // Inisialisasi.
   async function loadResults() {
     try {
       cached = await (await fetch("/api/results/all")).json();

@@ -1,6 +1,6 @@
--- Full UART protocol simulation di 1 Mbaud (FPGA hardware 115200).
--- Test 1: Auto mode K<NIST>\n dengan SW8=0 (masking ON) -> K00..K10, A00..A10, B00..B10, M:1:xxxx
--- Test 2: Confirm mode W<SEQ>\n dengan SW8=1 (masking OFF) -> R:WAIT_KEY1 -> tekan KEY1 -> K/A/B + M:0:xxxx
+-- Simulasi protokol UART penuh pada 1 Mbaud (FPGA fisik 115200).
+-- Uji 1: otomatis K<NIST>\n dengan SW8=0 (masking aktif) -> K00..K10, A00..A10, B00..B10, M:1:xxxx
+-- Uji 2: konfirmasi W<SEQ>\n dengan SW8=1 (masking nonaktif) -> R:WAIT_KEY1 -> tekan KEY1 -> K/A/B + M:0:xxxx
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -19,8 +19,8 @@ architecture sim of tb_full_uart is
   signal led0,led1,led2,led3 : std_logic;
   signal ledr0    : std_logic;
   signal sw       : std_logic_vector(7 downto 0) := (others=>'0');
-  signal sw8      : std_logic := '0'; -- '0' = masking aktif
-  signal sw9      : std_logic := '0'; -- '0' = round key di 7-seg
+  signal sw8      : std_logic := '0'; -- '0' = masking aktif.
+  signal sw9      : std_logic := '0'; -- '0' = tampilkan round key pada seven-segment.
   signal passed   : std_logic := '0';
   signal finished : boolean := false;
   signal got_wait_msg : std_logic := '0';
@@ -122,12 +122,12 @@ begin
 
   sender: process
   begin
-    -- Test 1: Auto mode K + NIST key, masking ON (SW8='0')
+    -- Uji 1: mode otomatis K + kunci NIST, masking aktif (SW8='0').
     sw8 <= '0';
     wait for 1 us;
     send_string(uart_rx, "K2B7E151628AED2A6ABF7158809CF4F3C");
 
-    -- Tunggu Test 1 selesai (~14 ms) lalu jalankan Test 2: W + SEQ key, masking OFF (SW8='1')
+    -- Tunggu uji 1 selesai (sekitar 14 ms), lalu uji 2: W + kunci SEQ, masking nonaktif (SW8='1').
     wait for 14 ms;
     sw8 <= '1';
     wait for 5 us;
@@ -150,7 +150,7 @@ begin
     variable expected_hex   : string(1 to 32);
     constant ZERO128 : std_logic_vector(127 downto 0) := (others => '0');
   begin
-    -- ===== VERIFIKASI TEST 1 (Auto K, Masking ON) =====
+    -- ===== VERIFIKASI UJI 1 (K otomatis, masking aktif) =====
     for r in 0 to 10 loop
       receive_line(uart_tx, line_buf, line_len);
       d0 := character'val(48 + r/10);
@@ -186,7 +186,7 @@ begin
       report "Test1 metadata mismatch: got " & line_buf(1 to 10) severity failure;
     report "PASS TEST 1 (Auto K, Masking ON): meta=" & line_buf(1 to 8) severity note;
 
-    -- ===== VERIFIKASI TEST 2 (Wait KEY1 W, Masking OFF) =====
+    -- ===== VERIFIKASI UJI 2 (W menunggu KEY1, masking nonaktif) =====
     receive_line(uart_tx, line_buf, line_len);
     assert line_len = 11 and line_buf(1 to 11) = "R:WAIT_KEY1"
       report "Test2 expected R:WAIT_KEY1, got " & line_buf(1 to 15) severity failure;

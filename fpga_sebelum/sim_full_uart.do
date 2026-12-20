@@ -1,4 +1,4 @@
-# Run from fpga folder; ModelSim-Altera VHDL-93 compatible.
+# Jalankan dari folder fpga; sesuai VHDL-93 ModelSim-Altera.
 catch {quit -sim}
 if {[file exists work]} {vdel -lib work -all}
 vlib work

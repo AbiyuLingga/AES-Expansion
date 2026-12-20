@@ -1,4 +1,4 @@
--- Testbench FSM DOM S-Box: urutan state via handshake start/ready/done, 256 byte x 3 pasang share
+-- Testbench FSM DOM S-Box: urutan state melalui start/ready/done, 256 byte x 3 pasang share.
 
 library ieee;
 use ieee.std_logic_1164.all;

@@ -1,7 +1,7 @@
--- AES-128 Key Expansion, no masking or encryption.
--- Explicit 3-state controller and 2-cycle-per-round datapath.
--- Interface K0 issued at START; K1..K10 issued every second clock.
--- Reduces combinational path versus one-round/clock GF inverse design.
+-- Key expansion AES-128 tanpa masking maupun enkripsi.
+-- FSM dengan tiga state dan datapath dua siklus clock per round.
+-- K0 tersedia saat START; K1..K10 setiap dua siklus clock.
+-- Memperpendek jalur kombinasional dibanding invers GF satu round per siklus clock.
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -10,8 +10,8 @@ use work.aes128_keyexp_pkg.all;
 entity aes128_keyexp is
     port (
         clk         : in  std_logic;
-        rst         : in  std_logic; -- synchronous active HIGH
-        start       : in  std_logic; -- one-cycle pulse; accepted when idle
+        rst         : in  std_logic; -- Sinkron, aktif tinggi.
+        start       : in  std_logic; -- Pulsa satu siklus clock, diterima saat busy tidak aktif.
         key_in      : in  std_logic_vector(127 downto 0);
         round_key   : out std_logic_vector(127 downto 0);
         round_index : out std_logic_vector(3 downto 0);
@@ -62,7 +62,7 @@ begin
                     when IDLE =>
                         if start = '1' then
                             key_reg <= key_in;
-                            out_key <= key_in;  -- K0 is the master key
+                            out_key <= key_in;  -- K0 adalah master key.
                             out_index <= x"0";
                             out_valid <= '1';
                             round_count <= (others => '0');
@@ -71,7 +71,7 @@ begin
                         end if;
 
                     when CALC_SUBWORD =>
-                        -- Four 8-bit S-Boxes operate in parallel.
+                        -- Empat S-Box 8 bit bekerja paralel.
                         sbox_reg <= aes_subword(aes_rotword(key_reg(31 downto 0)));
                         state <= CALC_NEXT;
 
@@ -81,7 +81,7 @@ begin
                         w2 := key_reg(63 downto 32);
                         w3 := key_reg(31 downto 0);
                         t := sbox_reg xor (rcon_reg & x"000000");
-                        -- Prefix XOR terms to shorten t -> output depth.
+                        -- Prefix XOR memperpendek jalur dari t ke output.
                         p01 := w0 xor w1;
                         p23 := w2 xor w3;
                         n0 := t xor w0;
@@ -96,7 +96,7 @@ begin
                         round_count <= round_count + 1;
                         rcon_reg <= aes_xtime(rcon_reg);
                         if round_count = to_unsigned(9,4) then
-                            out_done <= '1';  -- asserted with K10 valid
+                            out_done <= '1';  -- Aktif bersamaan dengan K10 yang valid.
                             state <= IDLE;
                         else
                             state <= CALC_SUBWORD;

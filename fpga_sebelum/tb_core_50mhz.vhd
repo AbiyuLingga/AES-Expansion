@@ -1,4 +1,4 @@
--- 50 MHz post-fit VCD stimulus for aes128_keyexp (matches 50 MHz PowerPlay baseline)
+-- Stimulus VCD setelah fitting untuk aes128_keyexp pada 50 MHz, sesuai acuan PowerPlay.
 library ieee;
 use ieee.std_logic_1164.all;
 use work.tb_vectors_pkg.all;
@@ -15,7 +15,7 @@ architecture sim of tb_core_50mhz is
     signal valid, done, busy : std_logic;
     signal finished    : boolean := false;
 begin
-    clk <= not clk after 10 ns when not finished else '0'; -- 50 MHz exact
+    clk <= not clk after 10 ns when not finished else '0'; -- Tepat 50 MHz.
 
     dut : entity work.aes128_keyexp
         port map (

@@ -101,7 +101,7 @@ def run_cpa_analysis(traces: np.ndarray, d_known: np.ndarray, secret_key: int) -
     correct_r = float(peak_per_key[secret_key])
     best_cycle = int(best_cycle_per_key[secret_key])
 
-    # MTD progression: key rank vs trace count
+    # Perkembangan MTD: peringkat kunci terhadap jumlah trace.
     n_grid = [20, 40, 60, 80, 100, 150, 200, 300, 500, 1000, 1500, traces.shape[0]]
     n_grid = [n for n in n_grid if n <= traces.shape[0]]
     rank_prog = []
@@ -141,7 +141,7 @@ def tvla_progression(traces: np.ndarray, groups: np.ndarray, steps: list[int]) -
     return out
 
 
-# ---------------- Standalone SVG Chart Generators ----------------
+# Pembangkit grafik SVG mandiri.
 
 def svg_line_chart(
     title: str,
@@ -191,7 +191,7 @@ def svg_line_chart(
         f'<rect x="{pad_l}" y="{pad_t}" width="{pw}" height="{ph}" fill="#111c33" stroke="#334155" stroke-width="1"/>',
     ]
 
-    # Grid & Y ticks
+    # Garis kisi dan penanda sumbu Y.
     n_yt = 5
     for i in range(n_yt + 1):
         yv = lo + (hi - lo) * i / n_yt
@@ -199,7 +199,7 @@ def svg_line_chart(
         parts.append(f'<line x1="{pad_l}" y1="{yp:.1f}" x2="{pad_l+pw}" y2="{yp:.1f}" stroke="#1e293b" stroke-width="1"/>')
         parts.append(f'<text x="{pad_l-8}" y="{yp+4:.1f}" fill="#94a3b8" font-size="11" text-anchor="end">{yv:.1f}</text>')
 
-    # X ticks
+    # Penanda sumbu X.
     n_xt = min(8, len(xs_ref) - 1) if len(xs_ref) > 1 else 1
     for i in range(n_xt + 1):
         xv = x_lo + (x_hi - x_lo) * i / n_xt
@@ -208,7 +208,7 @@ def svg_line_chart(
         lbl = f"{int(round(xv))}" if abs(xv - round(xv)) < 1e-4 else f"{xv:.1f}"
         parts.append(f'<text x="{xp:.1f}" y="{pad_t+ph+18}" fill="#94a3b8" font-size="11" text-anchor="middle">{lbl}</text>')
 
-    # Threshold horizontal lines
+    # Garis batas horizontal.
     if hlines:
         for yv, col, lbl in hlines:
             if lo <= yv <= hi:
@@ -223,7 +223,7 @@ def svg_line_chart(
                         f'font-weight="600" text-anchor="end">{lbl}</text>'
                     )
 
-    # Data series
+    # Seri data.
     for s in series:
         s_xs = s.get("x", xs_ref[: len(s["y"])])
         pts = " ".join(f"{sx(x):.1f},{sy(y):.1f}" for x, y in zip(s_xs, s["y"]))
@@ -232,7 +232,7 @@ def svg_line_chart(
             f'<polyline fill="none" stroke="{s["color"]}" stroke-width="{s.get("width", 2.2)}"{dash} points="{pts}"/>'
         )
 
-    # Legend (top-right inside header)
+    # Keterangan grafik di kanan atas tajuk.
     lx = pad_l + pw
     for idx, s in enumerate(reversed(series)):
         lbl = s["label"]
@@ -242,7 +242,7 @@ def svg_line_chart(
         parts.append(f'<text x="{lx+18:.1f}" y="58" fill="#e2e8f0" font-size="11">{lbl}</text>')
         lx -= 12
 
-    # Axis labels
+    # Label sumbu.
     parts.append(f'<text x="{pad_l+pw/2:.1f}" y="{height-14}" fill="#cbd5e1" font-size="12" text-anchor="middle">{xlabel}</text>')
     parts.append(
         f'<text x="18" y="{pad_t+ph/2:.1f}" fill="#cbd5e1" font-size="12" text-anchor="middle" '
@@ -256,7 +256,7 @@ def main() -> None:
     rng = np.random.default_rng(2026)
 
     # =========================================================================
-    # 1. S-BOX ISOLATION: TVLA (2000 traces) & CPA (2000 traces)
+    # 1. Pengujian S-Box terpisah: TVLA (2000 trace) dan CPA (2000 trace).
     # =========================================================================
     n_sb_cyc = 14
     _, tv_cols, _ = load_numeric_csv(OUT_DIR / "sca_sbox_tvla.csv")
@@ -269,7 +269,7 @@ def main() -> None:
     sb_u_hd = extract_matrix(tv_cols, "u_hd", n_sb_cyc)
     sb_u_hw = extract_matrix(tv_cols, "u_hw", n_sb_cyc)
 
-    # Realistic measurement noise sigma=1.5 for secondary comparison
+    # Noise pengukuran dengan sigma=1,5 untuk pembanding tambahan.
     noise_sb = rng.normal(0.0, 1.5, size=sb_m_hd.shape)
 
     t_sb_b_hd = welch_t_test(sb_b_hd, sb_grp)
@@ -326,7 +326,7 @@ def main() -> None:
         },
     }
 
-    # S-Box CPA (2000 traces)
+    # CPA S-Box (2000 trace).
     _, cpa_cols, _ = load_numeric_csv(OUT_DIR / "sca_sbox_cpa.csv")
     d_known = cpa_cols["d_known"]
     cpa_b_hw = extract_matrix(cpa_cols, "b_hw", n_sb_cyc)
@@ -349,7 +349,7 @@ def main() -> None:
     }
 
     # =========================================================================
-    # 2. FULL KEY EXPANSION CORES: TVLA + MANGARD HW CORRELATION (1000 traces)
+    # 2. Core key expansion lengkap: TVLA dan korelasi HW Mangard (1000 trace).
     # =========================================================================
     _, ke_b_cols, ke_b_keys = load_numeric_csv(OUT_DIR / "sca_ke_sebelum.csv")
     _, ke_m_cols, ke_m_keys = load_numeric_csv(OUT_DIR / "sca_ke_sesudah_masked.csv")
@@ -376,7 +376,7 @@ def main() -> None:
     t_ke_ui_hd = welch_t_test(ke_ui_hd, ke_grp)
     t_ke_ui_hw = welch_t_test(ke_ui_hw, ke_grp)
 
-    # Mangard Key Expansion HW correlation on the 500 random master keys
+    # Korelasi HW key expansion Mangard pada 500 master key acak.
     rand_idx = np.where(ke_grp == 1)[0]
     hw_subword_r1 = []
     hw_k1 = []
@@ -469,7 +469,7 @@ def main() -> None:
     out_json.write_text(json.dumps(results, indent=2), encoding="utf-8")
 
     # =========================================================================
-    # 3. EXPORT CRISP STANDALONE SVG CHARTS FOR SLIDES / REPORT
+    # 3. Ekspor grafik SVG untuk presentasi dan laporan.
     # =========================================================================
     (RES_DIR / "fig_tvla_sbox.svg").write_text(
         svg_line_chart(
@@ -540,7 +540,7 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    # Print clear summary to stdout
+    # Tampilkan ringkasan pada keluaran standar.
     print("=== SCA ANALYSIS SUMMARY ===")
     print(f"[S-Box TVLA, N={sbox_tvla['n_traces']}]")
     for k in ("baseline_unmasked", "dom_ctrl_off", "dom_masked_on"):

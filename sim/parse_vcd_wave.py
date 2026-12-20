@@ -46,7 +46,7 @@ def parse_vcd(path: Path) -> tuple[dict[str, tuple[str, int | None]], dict[str, 
                     if scope_stack:
                         scope_stack.pop()
                 elif line.startswith("$var"):
-                    # Formats:
+                    # Contoh format:
                     #   $var wire 1 ! clk $end
                     #   $var wire 1 $ key_in [127] $end
                     #   $var wire 8 $ byte_sig[7:0] $end
@@ -92,7 +92,7 @@ def parse_vcd(path: Path) -> tuple[dict[str, tuple[str, int | None]], dict[str, 
 
 
 def bits_to_hex(bits: list[str], hex_w: int) -> str:
-    # bits[0] = LSB, bits[-1] = MSB -> reverse to MSB..LSB
+    # bits[0] = LSB, bits[-1] = MSB; balik urutan menjadi MSB..LSB.
     s = "".join(reversed(bits))
     if any(c not in "01" for c in s):
         return "X" * hex_w
@@ -128,7 +128,7 @@ def sample_on_rising_clk(
         apply(evs)
         clk_now = scalars.get(clk_key, prev_clk)
         if clk_now == "1" and prev_clk != "1":
-            # Peek +0..+1 ns delta if any register update settles on the edge
+            # Periksa rentang waktu +0..+1 ns jika pembaruan register terjadi pada tepi clock.
             if t_start <= t <= t_end:
                 row: dict = {"t_ns": t}
                 for short_name, (full_key, hex_w) in wanted.items():
@@ -147,7 +147,7 @@ def sample_on_rising_clk(
 def build_waveforms() -> dict:
     res: dict = {}
 
-    # 1. AES-Sebelum (tb_aes128_keyexp: 10 ns clock, Test 1 NIST starts ~50 ns)
+    # 1. AES-Sebelum (tb_aes128_keyexp: periode clock 10 ns, uji NIST pertama mulai sekitar 50 ns).
     id_s, w_s, ev_s = parse_vcd(OUT_DIR / "wave_sebelum.vcd")
     wanted_seb = {
         "rst": ("tb_aes128_keyexp/rst", 0),
@@ -173,7 +173,7 @@ def build_waveforms() -> dict:
         "samples": seb_window,
     }
 
-    # 2. AES-Sesudah (tb_aes128_keyexp_ws: 20 ns clock @ 50 MHz)
+    # 2. AES-Sesudah (tb_aes128_keyexp_ws: periode clock 20 ns pada 50 MHz).
     id_m, w_m, ev_m = parse_vcd(OUT_DIR / "wave_sesudah.vcd")
     wanted_ses = {
         "rst": ("tb_aes128_keyexp_ws/rst", 0),
@@ -252,4 +252,4 @@ if __name__ == "__main__":
     assert e0["round_key"] == "2B7E151628AED2A6ABF7158809CF4F3C"
     assert e10["round_key"] == "D014F9A8C9EE2589E13F0CC8B6630CA6"
     assert (int(e10["share0"], 16) ^ int(e10["share1"], 16)) == int(e10["round_key"], 16)
-    print("WAVEFORM VCD ASSERTIONS PASS 100%!")
+    print("PASS: assertion waveform VCD")

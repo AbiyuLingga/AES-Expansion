@@ -1,6 +1,6 @@
--- Protokol ASCII : K diikuti 32 hex digits, CR opsional, lalu LF.
+-- Protokol ASCII: K diikuti 32 digit heksa, CR opsional, lalu LF.
 -- contoh: K2B7E151628AED2A6ABF7158809CF4F3C\n
--- Mengeluarkan one-cycle key_valid dengan 128-bit key_value.
+-- Mengeluarkan key_valid satu siklus clock dengan key_value 128 bit.
 
 library ieee;
 use ieee.std_logic_1164.all;

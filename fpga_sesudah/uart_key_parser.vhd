@@ -1,7 +1,7 @@
--- Protokol ASCII : K (auto) atau W (tunggu konfirmasi KEY1) diikuti 32 hex digits, CR opsional, lalu LF.
--- contoh auto   : K2B7E151628AED2A6ABF7158809CF4F3C\n
--- contoh confirm: W2B7E151628AED2A6ABF7158809CF4F3C\n
--- Mengeluarkan one-cycle key_valid dengan 128-bit key_value dan flag key_wait_btn.
+-- Protokol ASCII: K (otomatis) atau W (menunggu KEY1), diikuti 32 digit heksa, CR opsional, lalu LF.
+-- Contoh otomatis: K2B7E151628AED2A6ABF7158809CF4F3C\n
+-- Contoh konfirmasi: W2B7E151628AED2A6ABF7158809CF4F3C\n
+-- key_valid aktif satu siklus clock dengan key_value 128 bit dan penanda key_wait_btn.
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -55,12 +55,12 @@ begin
         nib:=to_nibble(byte_in);
         case state is
           when P_IDLE =>
-            if byte_in=x"4B" or byte_in=x"6B" then -- 'K' / 'k' : auto-execute
+            if byte_in=x"4B" or byte_in=x"6B" then -- 'K' / 'k': jalankan otomatis.
               wait_flag<='0';
               state<=P_HEX;
               digits<=0;
               shift_reg<=(others=>'0');
-            elsif byte_in=x"57" or byte_in=x"77" then -- 'W' / 'w' : wait KEY1 confirm
+            elsif byte_in=x"57" or byte_in=x"77" then -- 'W' / 'w': tunggu konfirmasi KEY1.
               wait_flag<='1';
               state<=P_HEX;
               digits<=0;
